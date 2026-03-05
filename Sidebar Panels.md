@@ -28,7 +28,7 @@ A monthly calendar grid sits at the top of the right sidebar. It acts as a visua
 - Use the arrow buttons (< >) to navigate between months.
 
 > [!TIP]
-> The calendar is the quickest way to navigate your periodic notes. See [Periodic Notes & Calendar](08-periodic-notes-and-calendar.md) for full details.
+> The calendar is the quickest way to navigate your periodic notes. See [Periodic Notes & Calendar](Periodic-Notes-And-Calendar) for full details.
 
 ---
 
@@ -135,5 +135,5 @@ You can keep only the panels you use most, reducing visual clutter in the sideba
 
 ## Next Steps
 
-- [Periodic Notes & Calendar](08-periodic-notes-and-calendar.md) — Set up daily, weekly, monthly, and quarterly notes.
-- [Wikilinks & References](05-wikilinks.md) — Learn how links work in Kokobrain.
+- [Periodic Notes & Calendar](Periodic-Notes-And-Calendar) — Set up daily, weekly, monthly, and quarterly notes.
+- [Wikilinks & References](Wikilinks) — Learn how links work in Kokobrain.

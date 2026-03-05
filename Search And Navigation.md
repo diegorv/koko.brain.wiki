@@ -131,5 +131,5 @@ When the search index is being built — on first vault open or after many chang
 
 ## Next Steps
 
-- [Sidebar Panels](07-sidebar-panels.md) — Backlinks, tags, and properties
-- [Keyboard Shortcuts](20-keyboard-shortcuts.md) — Complete shortcut reference
+- [Sidebar Panels](Sidebar-Panels) — Backlinks, tags, and properties
+- [Keyboard Shortcuts](Keyboard-Shortcuts) — Complete shortcut reference

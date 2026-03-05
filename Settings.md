@@ -42,7 +42,7 @@ The Settings dialog has a sidebar for navigation on the left and a content area 
 
 ## Periodic Notes
 
-Configuration for daily, weekly, monthly, and quarterly notes. See [Periodic Notes & Calendar](08-periodic-notes-and-calendar.md) for a detailed explanation.
+Configuration for daily, weekly, monthly, and quarterly notes. See [Periodic Notes & Calendar](Periodic-Notes-And-Calendar) for a detailed explanation.
 
 | Setting | Description | Default |
 |---------|-------------|---------|
@@ -86,7 +86,7 @@ Configuration for daily, weekly, monthly, and quarterly notes. See [Periodic Not
 | **Filename format** | dayjs format for the note filename | `capture-note-YYYY-MM-DD_HH-mm-ss-SSS` |
 | **Template** | Path to a template file | -- |
 
-See [Quick Notes & Templates](09-quick-notes-and-templates.md) for details.
+See [Quick Notes & Templates](Quick-Notes-And-Templates) for details.
 
 ## 1:1 Notes
 
@@ -97,7 +97,7 @@ See [Quick Notes & Templates](09-quick-notes-and-templates.md) for details.
 | **Filename format** | dayjs format with `{person}` placeholder | `[-1on1-]{person}[-]DD-MM-YYYY` |
 | **Template** | Path to a template file | -- |
 
-See [Quick Notes & Templates](09-quick-notes-and-templates.md) for details.
+See [Quick Notes & Templates](Quick-Notes-And-Templates) for details.
 
 ## Templates
 
@@ -127,7 +127,7 @@ When enabled for the first time, Kokobrain downloads the BGE-M3 ONNX model (~118
 
 ## File History
 
-Configuration for automatic snapshots and retention. See [File History](15-file-history.md) for a detailed explanation.
+Configuration for automatic snapshots and retention. See [File History](File-History) for a detailed explanation.
 
 | Setting | Description | Default |
 |---------|-------------|---------|
@@ -137,7 +137,7 @@ Configuration for automatic snapshots and retention. See [File History](15-file-
 
 ## Trash
 
-View and manage deleted files. See [Trash](18-trash.md) for a detailed explanation.
+View and manage deleted files. See [Trash](Trash) for a detailed explanation.
 
 The Trash section shows all items that have been deleted from the file explorer. For each item you can:
 
@@ -147,7 +147,7 @@ The Trash section shows all items that have been deleted from the file explorer.
 
 ## Auto Move
 
-Configuration for automatic file organization. See [Auto Move](22-auto-move.md) for a detailed explanation.
+Configuration for automatic file organization. See [Auto Move](Auto-Move) for a detailed explanation.
 
 | Setting | Description | Default |
 |---------|-------------|---------|
@@ -164,7 +164,7 @@ Rules and excluded folders are managed in the Auto Move settings section and sto
 
 Get your token from: [todoist.com/prefs/integrations](https://todoist.com/prefs/integrations) > Developer > API token.
 
-See [Tasks & Todoist](10-tasks-and-todoist.md) for details on the integration.
+See [Tasks & Todoist](Tasks-And-Todoist) for details on the integration.
 
 ## Troubleshooting
 
@@ -191,4 +191,4 @@ Settings are saved to `.kokobrain/settings.json` inside your vault. You can:
 
 ## Next Steps
 
-- [Keyboard Shortcuts](20-keyboard-shortcuts.md) -- Full shortcut reference
+- [Keyboard Shortcuts](Keyboard-Shortcuts) -- Full shortcut reference

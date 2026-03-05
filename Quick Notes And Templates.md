@@ -121,7 +121,7 @@ Result: `Author: My Note Title`
 
 ### Custom variables
 
-Periodic note templates have additional variables (like `yesterdayPath`, `dailyLinksTable`) — see [Periodic Notes & Calendar](08-periodic-notes-and-calendar.md).
+Periodic note templates have additional variables (like `yesterdayPath`, `dailyLinksTable`) — see [Periodic Notes & Calendar](Periodic-Notes-And-Calendar).
 
 ---
 
@@ -213,5 +213,5 @@ tags: [book]
 
 ## Next Steps
 
-- [Periodic Notes & Calendar](08-periodic-notes-and-calendar.md) — Daily/weekly/monthly/quarterly/yearly templates with navigation variables
-- [Tasks & Todoist](10-tasks-and-todoist.md) — Track tasks across your vault
+- [Periodic Notes & Calendar](Periodic-Notes-And-Calendar) — Daily/weekly/monthly/quarterly/yearly templates with navigation variables
+- [Tasks & Todoist](Tasks-And-Todoist) — Track tasks across your vault

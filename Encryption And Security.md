@@ -69,5 +69,5 @@ The original Markdown content is completely gone from the file — it exists onl
 
 ## Next Steps
 
-- [Terminal](17-terminal.md) — Run commands without leaving Kokobrain
-- [Settings](19-settings.md) — Full settings reference
+- [Terminal](Terminal) — Run commands without leaving Kokobrain
+- [Settings](Settings) — Full settings reference

@@ -8,7 +8,7 @@ Wikilinks are the core way to connect notes in Kokobrain. They create a web of k
 
 Unlike regular web links, wikilinks point to other notes in your vault by name. You don't need to remember file paths or URLs; just use the note's title.
 
-The power of wikilinks becomes clear as your vault grows: the connections between notes become a knowledge graph you can explore visually (see [Graph View](14-graph-view.md)).
+The power of wikilinks becomes clear as your vault grows: the connections between notes become a knowledge graph you can explore visually (see [Graph View](Graph-View)).
 
 ## Creating a Wikilink
 
@@ -122,11 +122,11 @@ Clicking an unresolved link will **create the note** for you automatically. This
 
 Kokobrain tracks all links automatically. You can explore them in several ways:
 
-- **Backlinks panel** (right sidebar): Shows which notes link **to** the current note. See [Sidebar Panels](07-sidebar-panels.md) for details.
+- **Backlinks panel** (right sidebar): Shows which notes link **to** the current note. See [Sidebar Panels](Sidebar-Panels) for details.
 - **Outgoing Links panel** (right sidebar): Shows which notes the current note links **to**.
-- **Graph View** (`Cmd+G`): Visualize all connections as an interactive graph. See [Graph View](14-graph-view.md) for details.
+- **Graph View** (`Cmd+G`): Visualize all connections as an interactive graph. See [Graph View](Graph-View) for details.
 
 ## Next Steps
 
-- [Search & Navigation](06-search-and-navigation.md) — Find notes quickly across your vault.
-- [Sidebar Panels](07-sidebar-panels.md) — See backlinks, outgoing links, and more.
+- [Search & Navigation](Search-And-Navigation) — Find notes quickly across your vault.
+- [Sidebar Panels](Sidebar-Panels) — See backlinks, outgoing links, and more.

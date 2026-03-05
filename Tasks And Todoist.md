@@ -139,5 +139,5 @@ Kokobrain can sync tasks with [Todoist](https://todoist.com), a popular task man
 
 ## Next Steps
 
-- [Canvas](11-canvas.md) — Visual note canvas
-- [Keyboard Shortcuts](20-keyboard-shortcuts.md) — All shortcuts reference
+- [Canvas](Canvas) — Visual note canvas
+- [Keyboard Shortcuts](Keyboard-Shortcuts) — All shortcuts reference

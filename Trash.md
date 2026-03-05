@@ -71,5 +71,5 @@ The `trash-manifest.json` file records each item's original path, filename, type
 
 ## Next Steps
 
-- [Settings](19-settings.md) — Full settings reference
-- [Keyboard Shortcuts](20-keyboard-shortcuts.md) — All shortcuts in one place
+- [Settings](Settings) — Full settings reference
+- [Keyboard Shortcuts](Keyboard-Shortcuts) — All shortcuts in one place

@@ -105,7 +105,7 @@ Task lists are regular list items with a checkbox at the start:
 
 In live preview mode, you can **click the checkbox** to toggle its state — no need to edit the raw text.
 
-Tasks are collected automatically by the **Tasks View**, which gives you a unified list of all tasks across your vault. You can also sync them with external task managers. See [Tasks & Todoist](10-tasks-and-todoist.md) for details.
+Tasks are collected automatically by the **Tasks View**, which gives you a unified list of all tasks across your vault. You can also sync them with external task managers. See [Tasks & Todoist](Tasks-And-Todoist) for details.
 
 ---
 
@@ -160,7 +160,7 @@ Visit https://www.google.com for more info.
 ```
 
 > [!TIP]
-> For linking between notes inside your vault, use wikilinks instead — see [Wikilinks & References](05-wikilinks.md).
+> For linking between notes inside your vault, use wikilinks instead — see [Wikilinks & References](Wikilinks).
 
 ---
 
@@ -640,7 +640,7 @@ Your note content starts here.
 You can add **any custom fields** you want — they all become visible in the Properties panel and queryable in Collection.
 
 > [!TIP]
-> You don't have to type frontmatter by hand. Use the **Properties** panel in the right sidebar to add and edit fields visually. See [Sidebar Panels](07-sidebar-panels.md) for details.
+> You don't have to type frontmatter by hand. Use the **Properties** panel in the right sidebar to add and edit fields visually. See [Sidebar Panels](Sidebar-Panels) for details.
 
 ---
 
@@ -678,5 +678,5 @@ Here's a compact cheat sheet of the most commonly used syntax:
 
 ## Next Steps
 
-- [Wikilinks & References](05-wikilinks.md) -- Connect notes to each other with `[[internal links]]`
-- [Sidebar Panels](07-sidebar-panels.md) -- See your frontmatter properties visually and explore the outline
+- [Wikilinks & References](Wikilinks) -- Connect notes to each other with `[[internal links]]`
+- [Sidebar Panels](Sidebar-Panels) -- See your frontmatter properties visually and explore the outline

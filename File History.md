@@ -67,5 +67,5 @@ When **Snapshot backup** is enabled, Kokobrain also saves snapshots as plain `.m
 
 ## Next Steps
 
-- [Encryption & Security](16-encryption-and-security.md) — Protect sensitive notes with encryption
-- [Settings](19-settings.md) — Full settings reference
+- [Encryption & Security](Encryption-And-Security) — Protect sensitive notes with encryption
+- [Settings](Settings) — Full settings reference

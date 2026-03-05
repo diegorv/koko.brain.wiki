@@ -275,9 +275,9 @@ tags: [project, engineering]
 
 ## Relationship with QueryJS
 
-Collection uses QueryJS internally for complex queries. If you need programmatic access to your vault data beyond what the visual table provides, you can write custom queries using the QueryJS API. See [QueryJS](13-queryjs.md) for details.
+Collection uses QueryJS internally for complex queries. If you need programmatic access to your vault data beyond what the visual table provides, you can write custom queries using the QueryJS API. See [QueryJS](Queryjs) for details.
 
 ## Next Steps
 
-- [QueryJS](13-queryjs.md) — JavaScript API for advanced vault queries.
-- [Sidebar Panels](07-sidebar-panels.md) — Properties panel for editing frontmatter across your notes.
+- [QueryJS](Queryjs) — JavaScript API for advanced vault queries.
+- [Sidebar Panels](Sidebar-Panels) — Properties panel for editing frontmatter across your notes.

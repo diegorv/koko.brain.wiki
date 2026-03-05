@@ -57,7 +57,7 @@ To delete an item:
 - **Right-click** it and choose "Delete", or
 - **Select** it and press `Cmd+Delete`.
 
-A confirmation dialog appears before anything is removed. Deleted items are moved to Kokobrain's internal trash — **not** the system trash. You can review, restore, or permanently delete trashed items from **Settings → Trash**. See [Trash](18-trash.md) for details.
+A confirmation dialog appears before anything is removed. Deleted items are moved to Kokobrain's internal trash — **not** the system trash. You can review, restore, or permanently delete trashed items from **Settings → Trash**. See [Trash](Trash) for details.
 
 ## Context Menu (Right-Click)
 
@@ -145,5 +145,5 @@ This icon will appear in the file explorer and in editor tabs.
 
 ## Next Steps
 
-- [The Editor](03-editor.md) — Learn about tabs and editing modes.
-- [Keyboard Shortcuts](20-keyboard-shortcuts.md) — See all available shortcuts.
+- [The Editor](Editor) — Learn about tabs and editing modes.
+- [Keyboard Shortcuts](Keyboard-Shortcuts) — See all available shortcuts.

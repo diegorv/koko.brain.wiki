@@ -36,7 +36,7 @@ If the note is already in the destination folder, Kokobrain skips the move but s
 
 ## Writing Expressions
 
-Expressions use the same language as [Collection](12-collection.md) filters. They are evaluated against the note's frontmatter properties and metadata.
+Expressions use the same language as [Collection](Collection) filters. They are evaluated against the note's frontmatter properties and metadata.
 
 ### Common examples
 
@@ -61,7 +61,7 @@ due < today
 Move notes with a `due` date in the past.
 
 > [!TIP]
-> Open [Collection](12-collection.md) to experiment with expressions before adding them as Auto Move rules. The Collection table view uses the same expression engine, so you can validate your filter there first.
+> Open [Collection](Collection) to experiment with expressions before adding them as Auto Move rules. The Collection table view uses the same expression engine, so you can validate your filter there first.
 
 ## Excluded Folders
 
@@ -108,7 +108,7 @@ You can inspect or back up the rules file manually:
 ```
 
 > [!WARNING]
-> Auto Move performs real file moves on disk. A note moved by a rule will disappear from its original location. Use the [Trash](18-trash.md) or [File History](15-file-history.md) if you need to recover a mistakenly moved file.
+> Auto Move performs real file moves on disk. A note moved by a rule will disappear from its original location. Use the [Trash](Trash) or [File History](File-History) if you need to recover a mistakenly moved file.
 
 > [!NOTE]
 > Auto Move only evaluates `.md` files. Canvas files (`.canvas`), Kanban boards (`.kanban`), and other file types are never moved.
@@ -117,6 +117,6 @@ You can inspect or back up the rules file manually:
 
 ## Next Steps
 
-- [Collection](12-collection.md) — Learn the expression language used for rule conditions
+- [Collection](Collection) — Learn the expression language used for rule conditions
 - [File Icons](02-file-explorer.md#file-icons) — Assign icons to files and folders
-- [File History](15-file-history.md) — Recover previous versions if a move goes wrong
+- [File History](File-History) — Recover previous versions if a move goes wrong

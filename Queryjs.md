@@ -11,7 +11,7 @@ QueryJS is a JavaScript API that provides programmatic access to your vault data
 - **Render dynamic content** — tables, lists, cards, heatmaps, timelines — directly into your notes.
 - **Access the DOM** — create canvas elements, load external libraries, build custom visualizations.
 
-QueryJS is used internally by [Collection](12-collection.md) for complex queries and is compatible with Obsidian's QueryJS API.
+QueryJS is used internally by [Collection](Collection) for complex queries and is compatible with Obsidian's QueryJS API.
 
 ### How it works
 
@@ -1205,9 +1205,9 @@ dv.paragraph(`Largest: ${pages.max(p => p.file.size)} bytes`);
 ```
 
 > [!NOTE]
-> QueryJS is used internally by the Collection feature. For simple table views with filters and sorts, consider using [Collection](12-collection.md) instead — no code required.
+> QueryJS is used internally by the Collection feature. For simple table views with filters and sorts, consider using [Collection](Collection) instead — no code required.
 
 ## Next Steps
 
-- [Collection](12-collection.md) — Visual table queries (no code needed)
-- [Graph View](14-graph-view.md) — Visualize your notes as an interactive knowledge graph
+- [Collection](Collection) — Visual table queries (no code needed)
+- [Graph View](Graph-View) — Visualize your notes as an interactive knowledge graph

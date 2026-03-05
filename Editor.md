@@ -59,10 +59,10 @@ Different file types open with different editors:
 | File Type | Editor View | Description |
 |-----------|-------------|-------------|
 | `.md` | Markdown editor | The main editor with source/live preview modes |
-| `.canvas` | Canvas editor | Visual infinite canvas (see [Canvas](11-canvas.md)) |
-| `.collection` | Table/database | Spreadsheet-like view (see [Collection](12-collection.md)) |
-| Tasks (virtual) | Tasks view | Aggregated tasks from all notes (see [Tasks](10-tasks-and-todoist.md)) |
-| Graph (virtual) | Graph view | Knowledge graph visualization (see [Graph View](14-graph-view.md)) |
+| `.canvas` | Canvas editor | Visual infinite canvas (see [Canvas](Canvas)) |
+| `.collection` | Table/database | Spreadsheet-like view (see [Collection](Collection)) |
+| Tasks (virtual) | Tasks view | Aggregated tasks from all notes (see [Tasks](Tasks-And-Todoist)) |
+| Graph (virtual) | Graph view | Knowledge graph visualization (see [Graph View](Graph-View)) |
 
 "Virtual" tabs don't correspond to a file on disk — they are generated views.
 
@@ -75,7 +75,7 @@ In both editor modes, you can navigate to linked notes:
 - **Source mode**: Hold **Cmd** and click a `[[wikilink]]`
 - **Live preview**: Just click the rendered link
 
-If the linked note doesn't exist, Kokobrain will create it for you. Learn more in [Wikilinks & References](05-wikilinks.md).
+If the linked note doesn't exist, Kokobrain will create it for you. Learn more in [Wikilinks & References](Wikilinks).
 
 ## Wikilink Autocomplete
 
@@ -89,7 +89,7 @@ At the bottom of the window, the status bar shows contextual information about y
 - Search indexing progress (while indexing is running)
 
 **Right side:**
-- **Encryption toggle** (lock icon) — click to encrypt or decrypt the current note (see [Encryption & Security](16-encryption-and-security.md))
+- **Encryption toggle** (lock icon) — click to encrypt or decrypt the current note (see [Encryption & Security](Encryption-And-Security))
 - **Word count** — three metrics that update live as you type:
   - **Word count**: total number of words in the note
   - **Character count**: total number of characters
@@ -104,5 +104,5 @@ Right-clicking in the editor shows additional options:
 
 ## Next Steps
 
-- [Markdown Guide](04-markdown.md) — Learn all the formatting syntax
-- [Wikilinks & References](05-wikilinks.md) — Connect your notes together
+- [Markdown Guide](Markdown) — Learn all the formatting syntax
+- [Wikilinks & References](Wikilinks) — Connect your notes together

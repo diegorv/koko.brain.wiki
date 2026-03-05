@@ -66,5 +66,5 @@ The bottom-right corner of the graph displays a summary: **"N notes · M links"*
 
 ## Next Steps
 
-- [Wikilinks & References](05-wikilinks.md) — How to create the links that power the graph
-- [File History](15-file-history.md) — Browse and restore previous versions of your notes
+- [Wikilinks & References](Wikilinks) — How to create the links that power the graph
+- [File History](File-History) — Browse and restore previous versions of your notes

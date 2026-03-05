@@ -114,6 +114,6 @@ Each vault has its own independent settings, search index, and history.
 
 Now that you know the basics, explore these guides to get the most out of Kokobrain:
 
-- [File Explorer](02-file-explorer.md) -- Learn how to create, rename, move, and organize files and folders.
-- [The Editor](03-editor.md) -- Discover the editing experience, tabs, and keyboard shortcuts.
-- [Markdown Guide](04-markdown.md) -- Master the formatting syntax to write rich, structured notes.
+- [File Explorer](File-Explorer) -- Learn how to create, rename, move, and organize files and folders.
+- [The Editor](Editor) -- Discover the editing experience, tabs, and keyboard shortcuts.
+- [Markdown Guide](Markdown) -- Master the formatting syntax to write rich, structured notes.

@@ -196,6 +196,6 @@ kokobrain://search?vault=Work&query=standup
 
 ## Next Steps
 
-- [Periodic Notes & Calendar](08-periodic-notes-and-calendar.md) — Configure the daily note this feature targets
-- [Quick Notes & Templates](09-quick-notes-and-templates.md) — Configure the quick-note folder used by `capture`
-- [Keyboard Shortcuts](20-keyboard-shortcuts.md) — In-app shortcuts for common actions
+- [Periodic Notes & Calendar](Periodic-Notes-And-Calendar) — Configure the daily note this feature targets
+- [Quick Notes & Templates](Quick-Notes-And-Templates) — Configure the quick-note folder used by `capture`
+- [Keyboard Shortcuts](Keyboard-Shortcuts) — In-app shortcuts for common actions

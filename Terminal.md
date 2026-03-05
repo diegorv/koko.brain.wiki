@@ -52,5 +52,5 @@ Terminal settings are available under **Settings → Terminal**:
 
 ## Next Steps
 
-- [Trash](18-trash.md) — How deleted files are managed
-- [Settings](19-settings.md) — Full settings reference
+- [Trash](Trash) — How deleted files are managed
+- [Settings](Settings) — Full settings reference
