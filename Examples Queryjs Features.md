@@ -7,34 +7,34 @@ Sample files for the **Queryjs Features** feature.
 ## `__system/queryjs/meeting-list.js`
 
 ```javascript
-const current = dv.current();
-const dataAtual = dv.tryDate(current.created);
+const current = kb.current();
+const dataAtual = kb.tryDate(current.created);
 if (!dataAtual) {
-	dv.paragraph("*No created date found on this note.*");
+	kb.paragraph("*No created date found on this note.*");
 	return;
 }
 
 const inlinks = current.file.inlinks;
 const linkNames = inlinks.map(l => l.path.split("/").pop().replace(".md", ""));
 
-const resultado = dv.pages()
+const resultado = kb.pages()
 	.where(p => linkNames.some(name => name === p.file.name || p.file.path.includes(name)))
 	.whereTag('type/meeting')
 	.whereDate('created', dataAtual, dataAtual)
 	.sort(p => {
-		const dt = dv.tryDate(p.created);
+		const dt = kb.tryDate(p.created);
 		return dt ? dt.ts : 0;
 	});
 
 if (resultado.length === 0) {
-	dv.paragraph("No meetings for today.");
+	kb.paragraph("No meetings for today.");
 } else {
-	dv.ui.table(
+	kb.ui.table(
 		["Meeting", "Last Update", "Tags"],
 		resultado.map(p => {
-			const dt = dv.tryDate(p.created);
+			const dt = kb.tryDate(p.created);
 			const time = dt ? dt.toFormat("HH:mm") : "—";
-			const tags = p.file.tags?.length > 0 ? dv.ui.tags(p.file.tags) : "—";
+			const tags = p.file.tags?.length > 0 ? kb.ui.tags(p.file.tags) : "—";
 			return [p.file.link, time, tags];
 		}),
 		{
@@ -52,15 +52,15 @@ if (resultado.length === 0) {
 
 ```javascript
 // Monthly Practices Chart - Radar chart with weekly practices for the month
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const monthDate = dv.tryDate(current.created);
+const monthDate = kb.tryDate(current.created);
 if (!monthDate) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -89,7 +89,7 @@ const weekColors = [
 ];
 
 // Find weekly notes in this month
-const weeklyNotes = dv.pages('#type/journal/weekly')
+const weeklyNotes = kb.pages('#type/journal/weekly')
   .whereDate('created', monthStart, monthEnd);
 
 const sorted = weeklyNotes.sort(p => p.created, 'asc').array();
@@ -97,20 +97,20 @@ const sorted = weeklyNotes.sort(p => p.created, 'asc').array();
 // Build radar datasets — one line per week that has data
 const datasets = sorted
   .map((nota, i) => {
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
-    const weekDate = dv.tryDate(nota.created);
+    const weekDate = kb.tryDate(nota.created);
     const label = weekDate ? `W${weekDate.weekNumber} (${weekDate.toFormat('dd/MM')})` : `Week ${i + 1}`;
     return { label, data, color: weekColors[i % weekColors.length] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No practices data found for this month.*");
+  kb.paragraph("*No practices data found for this month.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -118,19 +118,19 @@ await dv.ui.chart('radar', {
 });
 
 // Monthly averages table
-dv.header(3, 'Monthly Averages');
+kb.header(3, 'Monthly Averages');
 
-const notesWithData = sorted.filter(n => fields.some(f => dv.number(n[f.key]) > 0));
+const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
 const count = notesWithData.length || 1;
 
 const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + dv.number(nota[f.key]), 0);
+  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
   return Math.round((sum / count) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Practice", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -141,15 +141,15 @@ dv.table(
 
 ```javascript
 // Monthly Satisfaction Chart - Radar chart with weekly life satisfaction for the month
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const monthDate = dv.tryDate(current.created);
+const monthDate = kb.tryDate(current.created);
 if (!monthDate) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -176,7 +176,7 @@ const weekColors = [
 ];
 
 // Find weekly notes in this month
-const weeklyNotes = dv.pages('#type/journal/weekly')
+const weeklyNotes = kb.pages('#type/journal/weekly')
   .whereDate('created', monthStart, monthEnd);
 
 const sorted = weeklyNotes.sort(p => p.created, 'asc').array();
@@ -184,20 +184,20 @@ const sorted = weeklyNotes.sort(p => p.created, 'asc').array();
 // Build radar datasets — one line per week that has data
 const datasets = sorted
   .map((nota, i) => {
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
-    const weekDate = dv.tryDate(nota.created);
+    const weekDate = kb.tryDate(nota.created);
     const label = weekDate ? `W${weekDate.weekNumber} (${weekDate.toFormat('dd/MM')})` : `Week ${i + 1}`;
     return { label, data, color: weekColors[i % weekColors.length] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No satisfaction data found for this month.*");
+  kb.paragraph("*No satisfaction data found for this month.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -205,19 +205,19 @@ await dv.ui.chart('radar', {
 });
 
 // Monthly averages table
-dv.header(3, 'Monthly Averages');
+kb.header(3, 'Monthly Averages');
 
-const notesWithData = sorted.filter(n => fields.some(f => dv.number(n[f.key]) > 0));
+const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
 const count = notesWithData.length || 1;
 
 const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + dv.number(nota[f.key]), 0);
+  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
   return Math.round((sum / count) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Area", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -228,22 +228,22 @@ dv.table(
 
 ```javascript
 // Open Tasks — incomplete tasks from #to-list pages, grouped by file
-const pages = dv.pages("#to-list")
+const pages = kb.pages("#to-list")
 	.where(p => p.file.tasks.some(t => !t.completed && t.text.trim() !== ""))
 	.sort(p => p.file.ctime, "asc");
 
 if (pages.length === 0) {
-	dv.paragraph("No open tasks found.");
+	kb.paragraph("No open tasks found.");
 } else {
 	for (const p of pages) {
-		const cdate = dv.date(p.file.ctime).toFormat("dd/MM");
-		const mdate = dv.date(p.file.mtime).toFormat("dd/MM/yyyy HH:mm");
-		dv.header(4, p.file.link);
-		dv.span(`(${cdate} → ${mdate})`, {
+		const cdate = kb.date(p.file.ctime).toFormat("dd/MM");
+		const mdate = kb.date(p.file.mtime).toFormat("dd/MM/yyyy HH:mm");
+		kb.header(4, p.file.link);
+		kb.span(`(${cdate} → ${mdate})`, {
 			cls: "cm-lp-dvjs-subtitle",
 			attr: { style: "font-size: 11px; opacity: 0.6; margin-bottom: 6px; display: block;" }
 		});
-		dv.taskList(
+		kb.taskList(
 			p.file.tasks.filter(t => !t.completed && t.text.trim() !== "")
 		);
 	}
@@ -257,15 +257,15 @@ if (pages.length === 0) {
 
 ```javascript
 // Quarterly Practices Chart - Radar chart with monthly practices for the quarter
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const quarterDate = dv.tryDate(current.created);
+const quarterDate = kb.tryDate(current.created);
 if (!quarterDate) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -292,7 +292,7 @@ const monthColors = [
 ];
 
 // Find monthly notes in this quarter
-const monthlyNotes = dv.pages('#type/journal/monthly')
+const monthlyNotes = kb.pages('#type/journal/monthly')
   .whereDate('created', quarterStart, quarterEnd);
 
 const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
@@ -300,20 +300,20 @@ const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
 // Build radar datasets — one line per month that has data
 const datasets = sorted
   .map((nota, i) => {
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
-    const monthDate = dv.tryDate(nota.created);
+    const monthDate = kb.tryDate(nota.created);
     const label = monthDate ? monthDate.toFormat('MMMM') : `Month ${i + 1}`;
     return { label, data, color: monthColors[i % monthColors.length] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No practices data found for this quarter.*");
+  kb.paragraph("*No practices data found for this quarter.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -321,19 +321,19 @@ await dv.ui.chart('radar', {
 });
 
 // Quarterly averages table
-dv.header(3, 'Quarterly Averages');
+kb.header(3, 'Quarterly Averages');
 
-const notesWithData = sorted.filter(n => fields.some(f => dv.number(n[f.key]) > 0));
+const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
 const count = notesWithData.length || 1;
 
 const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + dv.number(nota[f.key]), 0);
+  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
   return Math.round((sum / count) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Practice", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -344,15 +344,15 @@ dv.table(
 
 ```javascript
 // Quarterly Satisfaction Chart - Radar chart with monthly life satisfaction for the quarter
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const quarterDate = dv.tryDate(current.created);
+const quarterDate = kb.tryDate(current.created);
 if (!quarterDate) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -377,7 +377,7 @@ const monthColors = [
 ];
 
 // Find monthly notes in this quarter
-const monthlyNotes = dv.pages('#type/journal/monthly')
+const monthlyNotes = kb.pages('#type/journal/monthly')
   .whereDate('created', quarterStart, quarterEnd);
 
 const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
@@ -385,20 +385,20 @@ const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
 // Build radar datasets — one line per month that has data
 const datasets = sorted
   .map((nota, i) => {
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
-    const monthDate = dv.tryDate(nota.created);
+    const monthDate = kb.tryDate(nota.created);
     const label = monthDate ? monthDate.toFormat('MMMM') : `Month ${i + 1}`;
     return { label, data, color: monthColors[i % monthColors.length] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No satisfaction data found for this quarter.*");
+  kb.paragraph("*No satisfaction data found for this quarter.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -406,19 +406,19 @@ await dv.ui.chart('radar', {
 });
 
 // Quarterly averages table
-dv.header(3, 'Quarterly Averages');
+kb.header(3, 'Quarterly Averages');
 
-const notesWithData = sorted.filter(n => fields.some(f => dv.number(n[f.key]) > 0));
+const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
 const count = notesWithData.length || 1;
 
 const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + dv.number(nota[f.key]), 0);
+  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
   return Math.round((sum / count) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Area", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -429,25 +429,25 @@ dv.table(
 
 ```javascript
 // Recent Open Tasks — incomplete tasks from #to-list pages created in the last 7 days
-const sevenDaysAgo = dv.date().minus({ days: 7 }).ts;
+const sevenDaysAgo = kb.date().minus({ days: 7 }).ts;
 
-const pages = dv.pages("#to-list")
+const pages = kb.pages("#to-list")
 	.where(p => p.file.ctime >= sevenDaysAgo)
 	.where(p => p.file.tasks.some(t => !t.completed && t.text.trim() !== ""))
 	.sort(p => p.file.ctime, "asc");
 
 if (pages.length === 0) {
-	dv.paragraph("No open tasks from the last 7 days.");
+	kb.paragraph("No open tasks from the last 7 days.");
 } else {
 	for (const p of pages) {
-		const cdate = dv.date(p.file.ctime).toFormat("dd/MM");
-		const mdate = dv.date(p.file.mtime).toFormat("dd/MM/yyyy HH:mm");
-		dv.header(4, p.file.link);
-		dv.span(`(${cdate} → ${mdate})`, {
+		const cdate = kb.date(p.file.ctime).toFormat("dd/MM");
+		const mdate = kb.date(p.file.mtime).toFormat("dd/MM/yyyy HH:mm");
+		kb.header(4, p.file.link);
+		kb.span(`(${cdate} → ${mdate})`, {
 			cls: "cm-lp-dvjs-subtitle",
 			attr: { style: "font-size: 11px; opacity: 0.6; margin-bottom: 6px; display: block;" }
 		});
-		dv.taskList(
+		kb.taskList(
 			p.file.tasks.filter(t => !t.completed && t.text.trim() !== "")
 		);
 	}
@@ -461,7 +461,7 @@ if (pages.length === 0) {
 
 ```javascript
 // Tag Count Table — lists all tags sorted by occurrence count
-const counts = dv.pages()
+const counts = kb.pages()
 	.flatMap(p => p.file.tags)
 	.countBy();
 
@@ -470,9 +470,9 @@ const sorted = Object.entries(counts)
 	.slice(0, 200);
 
 if (sorted.length === 0) {
-	dv.paragraph("No tags found.");
+	kb.paragraph("No tags found.");
 } else {
-	dv.table(
+	kb.table(
 		["Tag", "Count"],
 		sorted.map(([tag, count]) => ["#" + tag, count])
 	);
@@ -486,15 +486,15 @@ if (sorted.length === 0) {
 
 ```javascript
 // Weekly Habits Chart - Radar chart with daily Body & Mind habits for the week
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const weekStart = dv.tryDate(current.created);
+const weekStart = kb.tryDate(current.created);
 if (!weekStart) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -506,7 +506,7 @@ const fields = [
 ];
 
 const weekEnd = weekStart.plus({ days: 6 });
-const days = dv.getDaysInRange(weekStart, weekEnd);
+const days = kb.getDaysInRange(weekStart, weekEnd);
 const daysArr = days.array();
 
 const dayColors = [
@@ -521,7 +521,7 @@ const dayColors = [
 const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // Find daily notes in this week and map each day to its note (or null)
-const dailyNotes = dv.pages('#type/journal/daily')
+const dailyNotes = kb.pages('#type/journal/daily')
   .whereDate('created', weekStart, weekEnd);
 
 const noteByDay = dailyNotes.byDate('created', daysArr);
@@ -530,18 +530,18 @@ const noteByDay = dailyNotes.byDate('created', daysArr);
 const datasets = noteByDay
   .map((nota, i) => {
     if (!nota) return null;
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
     return { label: `${dayNames[i]} ${daysArr[i].toFormat('dd/MM')}`, data, color: dayColors[i] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No habits data found for this week.*");
+  kb.paragraph("*No habits data found for this week.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -549,16 +549,16 @@ await dv.ui.chart('radar', {
 });
 
 // Weekly averages table
-dv.header(3, 'Weekly Averages');
+kb.header(3, 'Weekly Averages');
 
 const averages = fields.map(f => {
-  const sum = noteByDay.reduce((acc, nota) => acc + dv.number(nota?.[f.key]), 0);
+  const sum = noteByDay.reduce((acc, nota) => acc + kb.number(nota?.[f.key]), 0);
   return Math.round((sum / daysArr.length) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Habit", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -568,10 +568,10 @@ dv.table(
 ## `__system/queryjs/weekly-meeting-list.js`
 
 ```javascript
-const current = dv.current();
-const created = dv.tryDate(current.created);
+const current = kb.current();
+const created = kb.tryDate(current.created);
 if (!created) {
-	dv.paragraph("*No created date found on this note.*");
+	kb.paragraph("*No created date found on this note.*");
 	return;
 }
 
@@ -579,23 +579,23 @@ if (!created) {
 const startDate = created.startOf('week');
 const endDate = startDate.plus({ days: 6 });
 
-const resultado = dv.pages()
+const resultado = kb.pages()
 	.whereTag('type/meeting', 'type/capture-notes')
 	.whereDate('created', startDate, endDate)
 	.sort(p => {
-		const dt = dv.tryDate(p.created);
+		const dt = kb.tryDate(p.created);
 		return dt ? dt.ts : 0;
 	});
 
 if (resultado.length === 0) {
-	dv.paragraph("No meetings this week.");
+	kb.paragraph("No meetings this week.");
 } else {
-	dv.ui.table(
+	kb.ui.table(
 		["Meeting", "Date", "Tags"],
 		resultado.map(p => {
-			const dt = dv.tryDate(p.created);
+			const dt = kb.tryDate(p.created);
 			const date = dt ? dt.toFormat("dd/MM HH:mm") : "—";
-			const tags = p.file.tags?.length > 0 ? dv.ui.tags(p.file.tags) : "—";
+			const tags = p.file.tags?.length > 0 ? kb.ui.tags(p.file.tags) : "—";
 			return [p.file.link, date, tags];
 		}),
 		{
@@ -613,15 +613,15 @@ if (resultado.length === 0) {
 
 ```javascript
 // Weekly Wellness Chart - Radar chart with daily wellness metrics for the week
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const weekStart = dv.tryDate(current.created);
+const weekStart = kb.tryDate(current.created);
 if (!weekStart) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -635,7 +635,7 @@ const fields = [
 ];
 
 const weekEnd = weekStart.plus({ days: 6 });
-const days = dv.getDaysInRange(weekStart, weekEnd);
+const days = kb.getDaysInRange(weekStart, weekEnd);
 const daysArr = days.array();
 
 const dayColors = [
@@ -650,7 +650,7 @@ const dayColors = [
 const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // Find daily notes in this week and map each day to its note (or null)
-const dailyNotes = dv.pages('#type/journal/daily')
+const dailyNotes = kb.pages('#type/journal/daily')
   .whereDate('created', weekStart, weekEnd);
 
 const noteByDay = dailyNotes.byDate('created', daysArr);
@@ -659,18 +659,18 @@ const noteByDay = dailyNotes.byDate('created', daysArr);
 const datasets = noteByDay
   .map((nota, i) => {
     if (!nota) return null;
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
     return { label: `${dayNames[i]} ${daysArr[i].toFormat('dd/MM')}`, data, color: dayColors[i] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No tracking data found for this week.*");
+  kb.paragraph("*No tracking data found for this week.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -678,16 +678,16 @@ await dv.ui.chart('radar', {
 });
 
 // Weekly averages table
-dv.header(3, 'Weekly Averages');
+kb.header(3, 'Weekly Averages');
 
 const averages = fields.map(f => {
-  const sum = noteByDay.reduce((acc, nota) => acc + dv.number(nota?.[f.key]), 0);
+  const sum = noteByDay.reduce((acc, nota) => acc + kb.number(nota?.[f.key]), 0);
   return Math.round((sum / daysArr.length) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Metric", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -698,17 +698,17 @@ dv.table(
 
 ```javascript
 // Yearly Exercise Heatmap — red palette, emoji on high-intensity days
-const dailies = dv.pages('#type/journal/daily');
+const dailies = kb.pages('#type/journal/daily');
 
 if (dailies.length === 0) {
-  dv.paragraph("*No daily notes found.*");
+  kb.paragraph("*No daily notes found.*");
   return;
 }
 
-dv.ui.heatmapCalendar(
+kb.ui.heatmapCalendar(
   dailies.map(p => {
-    const dt = dv.tryDate(p.created);
-    const val = dv.number(p.life_track_health_exercices);
+    const dt = kb.tryDate(p.created);
+    const val = kb.number(p.life_track_health_exercices);
     return {
       date: dt ? dt.toISODate() : '',
       intensity: val,
@@ -734,17 +734,17 @@ dv.ui.heatmapCalendar(
 
 ```javascript
 // Yearly Exercise — Vertical calendar with emoji on intense workout days
-const dailies = dv.pages('#type/journal/daily');
+const dailies = kb.pages('#type/journal/daily');
 
 if (dailies.length === 0) {
-  dv.paragraph("*No daily notes found.*");
+  kb.paragraph("*No daily notes found.*");
   return;
 }
 
-dv.ui.yearlyCalendar(
+kb.ui.yearlyCalendar(
   dailies.map(p => {
-    const dt = dv.tryDate(p.created);
-    const val = dv.number(p.life_track_health_exercices);
+    const dt = kb.tryDate(p.created);
+    const val = kb.number(p.life_track_health_exercices);
     return {
       date: dt ? dt.toISODate() : '',
       intensity: val,
@@ -770,15 +770,15 @@ dv.ui.yearlyCalendar(
 
 ```javascript
 // Yearly Practices by Month - Radar chart with monthly practices for the year
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const yearDate = dv.tryDate(current.created);
+const yearDate = kb.tryDate(current.created);
 if (!yearDate) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -814,7 +814,7 @@ const monthColors = [
 ];
 
 // Find monthly notes in this year
-const monthlyNotes = dv.pages('#type/journal/monthly')
+const monthlyNotes = kb.pages('#type/journal/monthly')
   .whereDate('created', yearStart, yearEnd);
 
 const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
@@ -822,20 +822,20 @@ const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
 // Build radar datasets — one line per month that has data
 const datasets = sorted
   .map((nota, i) => {
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
-    const mDate = dv.tryDate(nota.created);
+    const mDate = kb.tryDate(nota.created);
     const label = mDate ? mDate.toFormat('MMM') : `Month ${i + 1}`;
     return { label, data, color: monthColors[i % monthColors.length] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No practices data found for this year.*");
+  kb.paragraph("*No practices data found for this year.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -843,19 +843,19 @@ await dv.ui.chart('radar', {
 });
 
 // Yearly averages table
-dv.header(3, 'Yearly Averages (Monthly)');
+kb.header(3, 'Yearly Averages (Monthly)');
 
-const notesWithData = sorted.filter(n => fields.some(f => dv.number(n[f.key]) > 0));
+const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
 const count = notesWithData.length || 1;
 
 const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + dv.number(nota[f.key]), 0);
+  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
   return Math.round((sum / count) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Practice", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -866,15 +866,15 @@ dv.table(
 
 ```javascript
 // Yearly Practices by Quarter - Radar chart with quarterly practices for the year
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const yearDate = dv.tryDate(current.created);
+const yearDate = kb.tryDate(current.created);
 if (!yearDate) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -903,7 +903,7 @@ const quarterColors = [
 const quarterNames = ['Q1', 'Q2', 'Q3', 'Q4'];
 
 // Find quarterly notes in this year
-const quarterlyNotes = dv.pages('#type/journal/quarterly')
+const quarterlyNotes = kb.pages('#type/journal/quarterly')
   .whereDate('created', yearStart, yearEnd);
 
 const sorted = quarterlyNotes.sort(p => p.created, 'asc').array();
@@ -911,20 +911,20 @@ const sorted = quarterlyNotes.sort(p => p.created, 'asc').array();
 // Build radar datasets — one line per quarter that has data
 const datasets = sorted
   .map((nota, i) => {
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
-    const qDate = dv.tryDate(nota.created);
+    const qDate = kb.tryDate(nota.created);
     const label = qDate ? `${quarterNames[qDate.quarter - 1]} ${qDate.year}` : `Q${i + 1}`;
     return { label, data, color: quarterColors[i % quarterColors.length] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No practices data found for this year.*");
+  kb.paragraph("*No practices data found for this year.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -932,19 +932,19 @@ await dv.ui.chart('radar', {
 });
 
 // Yearly averages table
-dv.header(3, 'Yearly Averages');
+kb.header(3, 'Yearly Averages');
 
-const notesWithData = sorted.filter(n => fields.some(f => dv.number(n[f.key]) > 0));
+const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
 const count = notesWithData.length || 1;
 
 const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + dv.number(nota[f.key]), 0);
+  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
   return Math.round((sum / count) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Practice", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -955,15 +955,15 @@ dv.table(
 
 ```javascript
 // Yearly Satisfaction by Month - Radar chart with monthly life satisfaction for the year
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const yearDate = dv.tryDate(current.created);
+const yearDate = kb.tryDate(current.created);
 if (!yearDate) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -997,7 +997,7 @@ const monthColors = [
 ];
 
 // Find monthly notes in this year
-const monthlyNotes = dv.pages('#type/journal/monthly')
+const monthlyNotes = kb.pages('#type/journal/monthly')
   .whereDate('created', yearStart, yearEnd);
 
 const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
@@ -1005,20 +1005,20 @@ const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
 // Build radar datasets — one line per month that has data
 const datasets = sorted
   .map((nota, i) => {
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
-    const mDate = dv.tryDate(nota.created);
+    const mDate = kb.tryDate(nota.created);
     const label = mDate ? mDate.toFormat('MMM') : `Month ${i + 1}`;
     return { label, data, color: monthColors[i % monthColors.length] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No satisfaction data found for this year.*");
+  kb.paragraph("*No satisfaction data found for this year.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -1026,19 +1026,19 @@ await dv.ui.chart('radar', {
 });
 
 // Yearly averages table
-dv.header(3, 'Yearly Averages (Monthly)');
+kb.header(3, 'Yearly Averages (Monthly)');
 
-const notesWithData = sorted.filter(n => fields.some(f => dv.number(n[f.key]) > 0));
+const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
 const count = notesWithData.length || 1;
 
 const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + dv.number(nota[f.key]), 0);
+  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
   return Math.round((sum / count) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Area", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -1049,15 +1049,15 @@ dv.table(
 
 ```javascript
 // Yearly Satisfaction by Quarter - Radar chart with quarterly life satisfaction for the year
-const current = dv.current();
+const current = kb.current();
 if (!current || !current.created) {
-  dv.paragraph("*No created date found on this note.*");
+  kb.paragraph("*No created date found on this note.*");
   return;
 }
 
-const yearDate = dv.tryDate(current.created);
+const yearDate = kb.tryDate(current.created);
 if (!yearDate) {
-  dv.paragraph("*Invalid created date.*");
+  kb.paragraph("*Invalid created date.*");
   return;
 }
 
@@ -1084,7 +1084,7 @@ const quarterColors = [
 const quarterNames = ['Q1', 'Q2', 'Q3', 'Q4'];
 
 // Find quarterly notes in this year
-const quarterlyNotes = dv.pages('#type/journal/quarterly')
+const quarterlyNotes = kb.pages('#type/journal/quarterly')
   .whereDate('created', yearStart, yearEnd);
 
 const sorted = quarterlyNotes.sort(p => p.created, 'asc').array();
@@ -1092,20 +1092,20 @@ const sorted = quarterlyNotes.sort(p => p.created, 'asc').array();
 // Build radar datasets — one line per quarter that has data
 const datasets = sorted
   .map((nota, i) => {
-    const data = fields.map(f => dv.number(nota[f.key]));
+    const data = fields.map(f => kb.number(nota[f.key]));
     if (!data.some(v => v > 0)) return null;
-    const qDate = dv.tryDate(nota.created);
+    const qDate = kb.tryDate(nota.created);
     const label = qDate ? `${quarterNames[qDate.quarter - 1]} ${qDate.year}` : `Q${i + 1}`;
     return { label, data, color: quarterColors[i % quarterColors.length] };
   })
   .filter(Boolean);
 
 if (datasets.length === 0) {
-  dv.paragraph("*No satisfaction data found for this year.*");
+  kb.paragraph("*No satisfaction data found for this year.*");
   return;
 }
 
-await dv.ui.chart('radar', {
+await kb.ui.chart('radar', {
   labels: fields.map(f => f.label),
   datasets,
   max: 5,
@@ -1113,19 +1113,19 @@ await dv.ui.chart('radar', {
 });
 
 // Yearly averages table
-dv.header(3, 'Yearly Averages');
+kb.header(3, 'Yearly Averages');
 
-const notesWithData = sorted.filter(n => fields.some(f => dv.number(n[f.key]) > 0));
+const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
 const count = notesWithData.length || 1;
 
 const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + dv.number(nota[f.key]), 0);
+  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
   return Math.round((sum / count) * 10) / 10;
 });
 
-dv.table(
+kb.table(
   ["Area", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), dv.progressBar(averages[i], 5)])
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
 );
 
 ```
@@ -1136,19 +1136,19 @@ dv.table(
 
 ```javascript
 // Yearly Sleep Quality Heatmap — GitHub-style calendar colored by sleep_quality
-const dailies = dv.pages('#type/journal/daily');
+const dailies = kb.pages('#type/journal/daily');
 
 if (dailies.length === 0) {
-  dv.paragraph("*No daily notes found.*");
+  kb.paragraph("*No daily notes found.*");
   return;
 }
 
-dv.ui.heatmapCalendar(
+kb.ui.heatmapCalendar(
   dailies.map(p => {
-    const dt = dv.tryDate(p.created);
+    const dt = kb.tryDate(p.created);
     return {
       date: dt ? dt.toISODate() : '',
-      intensity: dv.number(p.life_track_sleep_quality),
+      intensity: kb.number(p.life_track_sleep_quality),
     };
   }).array(),
   {
@@ -1166,19 +1166,19 @@ dv.ui.heatmapCalendar(
 
 ```javascript
 // Yearly Sleep Quality — Vertical calendar (months as columns, days as rows)
-const dailies = dv.pages('#type/journal/daily');
+const dailies = kb.pages('#type/journal/daily');
 
 if (dailies.length === 0) {
-  dv.paragraph("*No daily notes found.*");
+  kb.paragraph("*No daily notes found.*");
   return;
 }
 
-dv.ui.yearlyCalendar(
+kb.ui.yearlyCalendar(
   dailies.map(p => {
-    const dt = dv.tryDate(p.created);
+    const dt = kb.tryDate(p.created);
     return {
       date: dt ? dt.toISODate() : '',
-      intensity: dv.number(p.life_track_sleep_quality),
+      intensity: kb.number(p.life_track_sleep_quality),
     };
   }).array(),
   {
@@ -1199,10 +1199,10 @@ dv.ui.yearlyCalendar(
 
 ```javascript
 // Yearly Wellness Heatmap — average of all life_track metrics per day
-const dailies = dv.pages('#type/journal/daily');
+const dailies = kb.pages('#type/journal/daily');
 
 if (dailies.length === 0) {
-  dv.paragraph("*No daily notes found.*");
+  kb.paragraph("*No daily notes found.*");
   return;
 }
 
@@ -1215,10 +1215,10 @@ const fields = [
   'life_track_health_exercices',
 ];
 
-dv.ui.heatmapCalendar(
+kb.ui.heatmapCalendar(
   dailies.map(p => {
-    const dt = dv.tryDate(p.created);
-    const values = fields.map(f => dv.number(p[f]));
+    const dt = kb.tryDate(p.created);
+    const values = fields.map(f => kb.number(p[f]));
     const avg = values.reduce((a, b) => a + b, 0) / values.length;
     return {
       date: dt ? dt.toISODate() : '',
@@ -1495,21 +1495,21 @@ Reunioes de hoje:
 - [[meeting-standup-feb13]]
 - [[meeting-retro-feb13]]
 
-## Meeting List (via dv.view)
+## Meeting List (via kb.view)
 
 ```queryjs
-await dv.view("Resources/help/examples/queryjs-features/__system/queryjs/meeting-list")
+await kb.view("Resources/help/examples/queryjs-features/__system/queryjs/meeting-list")
 ```
 
 ## Meeting List (inline)
 
 ```queryjs
 const tagPrefixo = "type/meeting";
-const meetings = dv.pages()
+const meetings = kb.pages()
     .where(p => p.file.tags && p.file.tags.some(t => t.includes(tagPrefixo)))
 
-dv.header(3, `Todas as reunioes (${meetings.length})`)
-dv.list(meetings.file.link)
+kb.header(3, `Todas as reunioes (${meetings.length})`)
+kb.list(meetings.file.link)
 ```
 
 ```
@@ -1733,13 +1733,13 @@ tags:
 ## Weekly Wellness Chart
 
 ```queryjs
-dv.view("Resources/help/examples/queryjs-features/__system/queryjs/weekly-wellness-chart")
+kb.view("Resources/help/examples/queryjs-features/__system/queryjs/weekly-wellness-chart")
 ```
 
 ## Reuniões da semana
 
 ```queryjs
-dv.view("Resources/help/examples/queryjs-features/__system/queryjs/weekly-meeting-list")
+kb.view("Resources/help/examples/queryjs-features/__system/queryjs/weekly-meeting-list")
 ```
 
 ## Notas
@@ -1763,32 +1763,32 @@ tags:
 ## Sleep Quality Heatmap
 
 ```queryjs
-dv.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-sleep-heatmap")
+kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-sleep-heatmap")
 ```
 
 ## Exercise Heatmap
 
 ```queryjs
-dv.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-exercise-heatmap")
+kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-exercise-heatmap")
 ```
 
 ## Overall Wellness Heatmap
 
 ```queryjs
-dv.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-wellness-heatmap")
+kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-wellness-heatmap")
 ```
 
 ## Heatmap Calendar (inline)
 
 ```queryjs
-const dailies = dv.pages('#type/journal/daily');
+const dailies = kb.pages('#type/journal/daily');
 
-dv.ui.heatmapCalendar(
+kb.ui.heatmapCalendar(
   dailies.map(p => {
-    const dt = dv.tryDate(p.created);
+    const dt = kb.tryDate(p.created);
     return {
       date: dt ? dt.toISODate() : '',
-      intensity: dv.number(p.life_track_mood),
+      intensity: kb.number(p.life_track_mood),
     };
   }).array(),
   {
@@ -1805,26 +1805,26 @@ dv.ui.heatmapCalendar(
 ## Sleep — Vertical Calendar
 
 ```queryjs
-dv.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-sleep-vertical")
+kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-sleep-vertical")
 ```
 
 ## Exercise — Vertical Calendar
 
 ```queryjs
-dv.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-exercise-vertical")
+kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-exercise-vertical")
 ```
 
 ## Yearly Calendar (inline)
 
 ```queryjs
-const dailies = dv.pages('#type/journal/daily');
+const dailies = kb.pages('#type/journal/daily');
 
-dv.ui.yearlyCalendar(
+kb.ui.yearlyCalendar(
   dailies.map(p => {
-    const dt = dv.tryDate(p.created);
+    const dt = kb.tryDate(p.created);
     return {
       date: dt ? dt.toISODate() : '',
-      intensity: dv.number(p.life_track_mood),
+      intensity: kb.number(p.life_track_mood),
     };
   }).array(),
   {

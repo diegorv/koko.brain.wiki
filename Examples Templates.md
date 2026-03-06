@@ -34,7 +34,7 @@ tags:
 -----
 ## Meeting file list:
 ```queryjs
-await dv.view("__system/queryjs/meeting-list")
+await kb.view("__system/queryjs/meeting-list")
 ```
 -----
 -----
@@ -135,12 +135,12 @@ tags:
 
 ### Satisfaction
 ```queryjs
-dv.view("_system/queryjs/monthly-satisfaction-chart")
+kb.view("_system/queryjs/monthly-satisfaction-chart")
 ```
 
 ### Practices
 ```queryjs
-dv.view("_system/queryjs/monthly-practices-chart")
+kb.view("_system/queryjs/monthly-practices-chart")
 ```
 
 ## Life Check-in
@@ -296,12 +296,12 @@ tags:
 
 ### Satisfaction
 ```queryjs
-dv.view("_system/queryjs/quarterly-satisfaction-chart")
+kb.view("_system/queryjs/quarterly-satisfaction-chart")
 ```
 
 ### Practices
 ```queryjs
-dv.view("_system/queryjs/quarterly-practices-chart")
+kb.view("_system/queryjs/quarterly-practices-chart")
 ```
 
 ## Life Check-in
@@ -450,12 +450,12 @@ tags:
 
 ### Wellness
 ```queryjs
-dv.view("_system/queryjs/weekly-wellness-chart")
+kb.view("_system/queryjs/weekly-wellness-chart")
 ```
 
 ### Habits
 ```queryjs
-dv.view("_system/queryjs/weekly-habits-chart")
+kb.view("_system/queryjs/weekly-habits-chart")
 ```
 
 ## Life Check-in
@@ -581,24 +581,24 @@ tags:
 
 ### Satisfaction
 ```queryjs
-dv.view("_system/queryjs/yearly-satisfaction-by-quarter")
+kb.view("_system/queryjs/yearly-satisfaction-by-quarter")
 ```
 
 ### Practices
 ```queryjs
-dv.view("_system/queryjs/yearly-practices-by-quarter")
+kb.view("_system/queryjs/yearly-practices-by-quarter")
 ```
 
 ## Charts — By Month
 
 ### Satisfaction
 ```queryjs
-dv.view("_system/queryjs/yearly-satisfaction-by-month")
+kb.view("_system/queryjs/yearly-satisfaction-by-month")
 ```
 
 ### Practices
 ```queryjs
-dv.view("_system/queryjs/yearly-practices-by-month")
+kb.view("_system/queryjs/yearly-practices-by-month")
 ```
 
 ## Life Check-in

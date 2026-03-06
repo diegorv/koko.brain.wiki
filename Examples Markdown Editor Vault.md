@@ -3464,7 +3464,7 @@ COMO TESTAR:
 ## 1. Lista Simples de Todas as Notas
 
 ```queryjs
-dv.list(dv.pages().file.link)
+kb.list(kb.pages().file.link)
 ```
 
 %%
@@ -3478,7 +3478,7 @@ ESPERADO:
 ## 2. Lista com Limite
 
 ```queryjs
-dv.list(dv.pages().limit(3).file.link)
+kb.list(kb.pages().limit(3).file.link)
 ```
 
 %%
@@ -3490,9 +3490,9 @@ ESPERADO:
 ## 3. Filtro por Tag
 
 ```queryjs
-const pages = dv.pages("#projeto")
-dv.header(3, `Projetos (${pages.length})`)
-dv.list(pages.file.link)
+const pages = kb.pages("#projeto")
+kb.header(3, `Projetos (${pages.length})`)
+kb.list(pages.file.link)
 ```
 
 %%
@@ -3505,7 +3505,7 @@ ESPERADO:
 ## 4. Filtro por Pasta
 
 ```queryjs
-dv.list(dv.pages('"collection-examples"').file.link)
+kb.list(kb.pages('"collection-examples"').file.link)
 ```
 
 %%
@@ -3513,16 +3513,16 @@ ESPERADO:
 - Apenas notas dentro da pasta collection-examples (ou subpastas)
 %%
 
-## 5. Pagina Atual (dv.current)
+## 5. Pagina Atual (kb.current)
 
 ```queryjs
-const current = dv.current()
+const current = kb.current()
 if (current) {
-    dv.paragraph(`Arquivo: ${current.file.basename}`)
-    dv.paragraph(`Pasta: ${current.file.folder}`)
-    dv.paragraph(`Tamanho: ${current.file.size} bytes`)
+    kb.paragraph(`Arquivo: ${current.file.basename}`)
+    kb.paragraph(`Pasta: ${current.file.folder}`)
+    kb.paragraph(`Tamanho: ${current.file.size} bytes`)
 } else {
-    dv.paragraph("Nao foi possivel encontrar a pagina atual")
+    kb.paragraph("Nao foi possivel encontrar a pagina atual")
 }
 ```
 
@@ -3536,8 +3536,8 @@ ESPERADO:
 ## 6. Tabela com Headers e Rows
 
 ```queryjs
-const pages = dv.pages().limit(5)
-dv.table(
+const pages = kb.pages().limit(5)
+kb.table(
     ["Nome", "Pasta", "Tags"],
     pages.map(p => [
         p.file.link,
@@ -3558,9 +3558,9 @@ ESPERADO:
 ## 7. Propriedades do Frontmatter
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
     .where(p => p.status !== undefined)
-dv.table(
+kb.table(
     ["Nota", "Status", "Priority"],
     pages.map(p => [p.file.link, p.status, p.priority ?? "—"])
 )
@@ -3576,13 +3576,13 @@ ESPERADO:
 ## 8. DataArray Chaining (where + sort + limit)
 
 ```queryjs
-const result = dv.pages()
+const result = kb.pages()
     .where(p => p.file.tags.length > 0)
     .sort(p => p.file.basename)
     .limit(5)
 
-dv.header(3, `Notas com tags (top 5 por nome)`)
-dv.list(result.map(p => `${p.file.basename} — ${p.file.tags.join(", ")}`))
+kb.header(3, `Notas com tags (top 5 por nome)`)
+kb.list(result.map(p => `${p.file.basename} — ${p.file.tags.join(", ")}`))
 ```
 
 %%
@@ -3596,14 +3596,14 @@ ESPERADO:
 ## 9. Datas (DVDateTime)
 
 ```queryjs
-const hoje = dv.date()
+const hoje = kb.date()
 const ontem = hoje.minus({ days: 1 })
 const semana = hoje.startOf('week')
 
-dv.paragraph(`Hoje: ${hoje.toISODate()}`)
-dv.paragraph(`Ontem: ${ontem.toISODate()}`)
-dv.paragraph(`Inicio da semana (segunda): ${semana.toISODate()}`)
-dv.paragraph(`Ano: ${hoje.year}, Mes: ${hoje.month}, Dia: ${hoje.day}`)
+kb.paragraph(`Hoje: ${hoje.toISODate()}`)
+kb.paragraph(`Ontem: ${ontem.toISODate()}`)
+kb.paragraph(`Inicio da semana (segunda): ${semana.toISODate()}`)
+kb.paragraph(`Ano: ${hoje.year}, Mes: ${hoje.month}, Dia: ${hoje.day}`)
 ```
 
 %%
@@ -3614,10 +3614,10 @@ ESPERADO:
 - Ano, mes (1-12), dia corretos
 %%
 
-## 10. dv.el() — Elemento Customizado
+## 10. kb.el() — Elemento Customizado
 
 ```queryjs
-dv.el('div', 'Conteudo customizado', {
+kb.el('div', 'Conteudo customizado', {
     attr: { style: 'padding: 12px; background: rgba(100,100,255,0.1); border-radius: 8px; border: 1px solid rgba(100,100,255,0.3);' },
     cls: 'my-custom-class'
 })
@@ -3633,7 +3633,7 @@ ESPERADO:
 ## 11. Task List
 
 ```queryjs
-dv.taskList([
+kb.taskList([
     { text: "Implementar QueryJS parser", completed: true },
     { text: "Implementar QueryJS widget", completed: true },
     { text: "Implementar QueryJS API", completed: true },
@@ -3653,13 +3653,13 @@ ESPERADO:
 ## 11b. Tasks de Paginas (file.tasks)
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
     .where(p => p.file.tasks.length > 0)
 
-dv.header(3, `Notas com tasks (${pages.length})`)
+kb.header(3, `Notas com tasks (${pages.length})`)
 for (const p of pages) {
-    dv.header(4, p.file.link)
-    dv.taskList(p.file.tasks)
+    kb.header(4, p.file.link)
+    kb.taskList(p.file.tasks)
 }
 ```
 
@@ -3674,11 +3674,11 @@ ESPERADO:
 ## 11c. Tasks Pendentes de Todo o Vault
 
 ```queryjs
-const allTasks = dv.pages().file.tasks
+const allTasks = kb.pages().file.tasks
     .where(t => !t.completed)
 
-dv.header(3, `Pendentes (${allTasks.length})`)
-dv.taskList(allTasks)
+kb.header(3, `Pendentes (${allTasks.length})`)
+kb.taskList(allTasks)
 ```
 
 %%
@@ -3691,14 +3691,14 @@ ESPERADO:
 ## 11d. Tasks por Projeto
 
 ```queryjs
-const projetos = dv.pages("#type/project")
+const projetos = kb.pages("#type/project")
     .where(p => p.file.tasks.length > 0)
 
 for (const p of projetos) {
     const total = p.file.tasks.length
     const done = p.file.tasks.filter(t => t.completed).length
-    dv.header(4, `${p.file.basename} (${done}/${total})`)
-    dv.taskList(p.file.tasks)
+    kb.header(4, `${p.file.basename} (${done}/${total})`)
+    kb.taskList(p.file.tasks)
 }
 ```
 
@@ -3712,11 +3712,11 @@ ESPERADO:
 ## 11e. Resumo de Tasks em Tabela
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
     .where(p => p.file.tasks.length > 0)
     .sort(p => p.file.tasks.filter(t => !t.completed).length, 'desc')
 
-dv.table(
+kb.table(
     ["Nota", "Total", "Feitas", "Pendentes"],
     pages.map(p => {
         const total = p.file.tasks.length
@@ -3736,10 +3736,10 @@ ESPERADO:
 ## 12. Paragrafos e Headers
 
 ```queryjs
-dv.header(1, "Titulo Principal")
-dv.header(2, "Subtitulo")
-dv.paragraph("Este e um paragrafo normal com texto.")
-dv.span("E este e um span inline.")
+kb.header(1, "Titulo Principal")
+kb.header(2, "Subtitulo")
+kb.paragraph("Este e um paragrafo normal com texto.")
+kb.span("E este e um span inline.")
 ```
 
 %%
@@ -3753,14 +3753,14 @@ ESPERADO:
 ## 13. fileLink e compare
 
 ```queryjs
-const link1 = dv.fileLink("/vault/test.md", false, "Nota de Teste")
-const link2 = dv.fileLink("/vault/other.md")
+const link1 = kb.fileLink("/vault/test.md", false, "Nota de Teste")
+const link2 = kb.fileLink("/vault/other.md")
 
-dv.list([link1, link2])
-dv.paragraph(`compare(1, 2) = ${dv.compare(1, 2)}`)
-dv.paragraph(`compare(2, 2) = ${dv.compare(2, 2)}`)
-dv.paragraph(`equal(1, 1) = ${dv.equal(1, 1)}`)
-dv.paragraph(`isArray([1,2]) = ${dv.isArray([1,2])}`)
+kb.list([link1, link2])
+kb.paragraph(`compare(1, 2) = ${kb.compare(1, 2)}`)
+kb.paragraph(`compare(2, 2) = ${kb.compare(2, 2)}`)
+kb.paragraph(`equal(1, 1) = ${kb.equal(1, 1)}`)
+kb.paragraph(`isArray([1,2]) = ${kb.isArray([1,2])}`)
 ```
 
 %%
@@ -3800,13 +3800,13 @@ ESPERADO:
 ## 16. GroupBy
 
 ```queryjs
-const grouped = dv.pages()
+const grouped = kb.pages()
     .where(p => p.status !== undefined)
     .groupBy(p => p.status)
 
 for (const group of grouped) {
-    dv.header(4, `Status: ${group.key} (${group.rows.length})`)
-    dv.list(group.rows.file.link)
+    kb.header(4, `Status: ${group.key} (${group.rows.length})`)
+    kb.list(group.rows.file.link)
 }
 ```
 
@@ -3834,7 +3834,7 @@ ESPERADO:
 ```queryjs
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 await delay(100)
-dv.paragraph("Carregou apos 100ms de delay!")
+kb.paragraph("Carregou apos 100ms de delay!")
 ```
 
 %%
@@ -3846,7 +3846,7 @@ ESPERADO:
 ## 19. Acesso ao DOM (Sem Sandbox)
 
 ```queryjs
-const div = dv.el('div', '', { attr: { style: 'padding: 8px;' } })
+const div = kb.el('div', '', { attr: { style: 'padding: 8px;' } })
 const canvas = document.createElement('canvas')
 canvas.width = 200
 canvas.height = 50
@@ -3862,7 +3862,7 @@ if (ctx) {
         ctx.fillRect(i * 20 + 2, 50 - h, 16, h)
     }
 }
-dv.paragraph("Canvas renderizado acima com barras aleatorias")
+kb.paragraph("Canvas renderizado acima com barras aleatorias")
 ```
 
 %%
@@ -3875,13 +3875,13 @@ ESPERADO:
 ## 20. Proxy Deep Access Complexo
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
 const basenames = pages.file.basename
 const tags = pages.file.tags
 
-dv.paragraph(`Total de paginas: ${pages.length}`)
-dv.paragraph(`Basenames: ${basenames.join(", ")}`)
-dv.paragraph(`Todas as tags (flat): ${tags.distinct().join(", ")}`)
+kb.paragraph(`Total de paginas: ${pages.length}`)
+kb.paragraph(`Basenames: ${basenames.join(", ")}`)
+kb.paragraph(`Todas as tags (flat): ${tags.distinct().join(", ")}`)
 ```
 
 %%
@@ -3895,20 +3895,20 @@ ESPERADO:
 ## 21. Inlinks e Outlinks
 
 ```queryjs
-const current = dv.current()
+const current = kb.current()
 if (current) {
-    dv.header(3, "Inlinks")
+    kb.header(3, "Inlinks")
     if (current.file.inlinks.length > 0) {
-        dv.list(current.file.inlinks)
+        kb.list(current.file.inlinks)
     } else {
-        dv.paragraph("Nenhuma nota aponta para este arquivo")
+        kb.paragraph("Nenhuma nota aponta para este arquivo")
     }
 
-    dv.header(3, "Outlinks")
+    kb.header(3, "Outlinks")
     if (current.file.outlinks.length > 0) {
-        dv.list(current.file.outlinks)
+        kb.list(current.file.outlinks)
     } else {
-        dv.paragraph("Este arquivo nao possui links para outras notas")
+        kb.paragraph("Este arquivo nao possui links para outras notas")
     }
 }
 ```
@@ -3951,10 +3951,10 @@ Aqui testamos o script inline para validar que a API funciona:
 
 ```queryjs
 // Versao simplificada do meeting-list usando whereTag()
-const meetings = dv.pages().whereTag('type/meeting')
+const meetings = kb.pages().whereTag('type/meeting')
 
-dv.header(3, `Todas as reunioes (${meetings.length})`)
-dv.list(meetings.file.link)
+kb.header(3, `Todas as reunioes (${meetings.length})`)
+kb.list(meetings.file.link)
 ```
 
 %%
@@ -3967,14 +3967,14 @@ ESPERADO:
 ## 2. Meeting List Completo (inline) — Filtro por data
 
 ```queryjs
-const targetDate = dv.date("2026-02-13");
+const targetDate = kb.date("2026-02-13");
 
-const resultado = dv.pages()
+const resultado = kb.pages()
     .whereTag('type/meeting')
     .whereDate('created', targetDate, targetDate);
 
-dv.header(3, `Reunioes de 13/02 (${resultado.length})`)
-dv.list(resultado.file.link);
+kb.header(3, `Reunioes de 13/02 (${resultado.length})`)
+kb.list(resultado.file.link);
 ```
 
 %%
@@ -3984,10 +3984,10 @@ ESPERADO:
 - meeting-planning-feb10 NAO aparece (criado em 2026-02-10)
 %%
 
-## 3. Meeting List via dv.view()
+## 3. Meeting List via kb.view()
 
 %%
-Este teste carrega o script meeting-list.js do vault via dv.view().
+Este teste carrega o script meeting-list.js do vault via kb.view().
 So funciona se markdown-manual-test/queryjs-examples/__system/queryjs/meeting-list.js existir no vault.
 Como este arquivo nao tem inlinks para meetings, o resultado sera vazio.
 Para testar de verdade, abra o daily-2026-02-13.md.
@@ -3995,10 +3995,10 @@ Para testar de verdade, abra o daily-2026-02-13.md.
 
 ```queryjs
 try {
-    await dv.view("markdown-manual-test/queryjs-examples/__system/queryjs/meeting-list")
+    await kb.view("markdown-manual-test/queryjs-examples/__system/queryjs/meeting-list")
 } catch (e) {
-    dv.paragraph(`Erro ao carregar script: ${e.message}`)
-    dv.paragraph("Certifique-se de que markdown-manual-test/queryjs-examples/__system/queryjs/meeting-list.js esta no vault")
+    kb.paragraph(`Erro ao carregar script: ${e.message}`)
+    kb.paragraph("Certifique-se de que markdown-manual-test/queryjs-examples/__system/queryjs/meeting-list.js esta no vault")
 }
 ```
 
@@ -4014,7 +4014,7 @@ ESPERADO (no daily-2026-02-13.md):
 ## 4. Weekly Tracking — Tabela de Metricas
 
 ```queryjs
-const weekStart = dv.date("2026-02-09");
+const weekStart = kb.date("2026-02-09");
 const weekEnd = weekStart.plus({ days: 6 });
 
 const fields = [
@@ -4027,29 +4027,29 @@ const fields = [
 ];
 
 // getDaysInRange replaces manual loop
-const diasSemana = dv.getDaysInRange(weekStart, weekEnd);
+const diasSemana = kb.getDaysInRange(weekStart, weekEnd);
 
-const allDaily = dv.pages('#type/journal/daily');
+const allDaily = kb.pages('#type/journal/daily');
 
-dv.paragraph(`Encontrados ${allDaily.length} daily notes com tag type/journal/daily`)
+kb.paragraph(`Encontrados ${allDaily.length} daily notes com tag type/journal/daily`)
 
 // whereDate replaces manual date filtering
 const dailyNotes = allDaily
   .whereDate('created', weekStart, weekEnd)
-  .sort(p => dv.tryDate(p.created)?.ts ?? 0);
+  .sort(p => kb.tryDate(p.created)?.ts ?? 0);
 
-dv.paragraph(`${dailyNotes.length} notas encontradas na semana de ${weekStart.toISODate()}`)
+kb.paragraph(`${dailyNotes.length} notas encontradas na semana de ${weekStart.toISODate()}`)
 
 // Tabela com dados brutos
 const nomeDias = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-dv.table(
+kb.table(
   ["Dia", ...fields.map(f => f.label)],
   dailyNotes.map((p, i) => {
-    const dt = dv.tryDate(p.created);
+    const dt = kb.tryDate(p.created);
     const dayIdx = dt ? diasSemana.findIndex(d => d.hasSame(dt, 'day')) : i;
     return [
       `${nomeDias[dayIdx >= 0 ? dayIdx : i]} ${dt ? dt.toISODate() : '?'}`,
-      ...fields.map(f => dv.number(p[f.key]))
+      ...fields.map(f => kb.number(p[f.key]))
     ];
   })
 );
@@ -4065,7 +4065,7 @@ ESPERADO:
 - Thursday (12/02) tem valores mais altos
 %%
 
-## 5. Weekly Tracking Chart via dv.view()
+## 5. Weekly Tracking Chart via kb.view()
 
 %%
 Este teste carrega o script completo com Chart.js.
@@ -4074,10 +4074,10 @@ Requer conexao com internet para carregar Chart.js do CDN.
 
 ```queryjs
 try {
-    await dv.view("markdown-manual-test/queryjs-examples/__system/queryjs/weekly-wellness-chart")
+    await kb.view("markdown-manual-test/queryjs-examples/__system/queryjs/weekly-wellness-chart")
 } catch (e) {
-    dv.paragraph(`Erro ao carregar script: ${e.message}`)
-    dv.paragraph("Certifique-se de que markdown-manual-test/queryjs-examples/__system/queryjs/weekly-wellness-chart.js esta no vault")
+    kb.paragraph(`Erro ao carregar script: ${e.message}`)
+    kb.paragraph("Certifique-se de que markdown-manual-test/queryjs-examples/__system/queryjs/weekly-wellness-chart.js esta no vault")
 }
 ```
 
@@ -4094,33 +4094,33 @@ ESPERADO:
 ## 6. DVDateTime — Operacoes de Data
 
 ```queryjs
-const hoje = dv.date("2026-02-13")
+const hoje = kb.date("2026-02-13")
 
-dv.header(3, "Operacoes com DVDateTime")
+kb.header(3, "Operacoes com DVDateTime")
 
-dv.paragraph(`Data: ${hoje.toISODate()}`)
-dv.paragraph(`Ano: ${hoje.year}, Mes: ${hoje.month}, Dia: ${hoje.day}`)
-dv.paragraph(`Timestamp: ${hoje.ts}`)
+kb.paragraph(`Data: ${hoje.toISODate()}`)
+kb.paragraph(`Ano: ${hoje.year}, Mes: ${hoje.month}, Dia: ${hoje.day}`)
+kb.paragraph(`Timestamp: ${hoje.ts}`)
 
 const amanha = hoje.plus({ days: 1 })
-dv.paragraph(`Amanha: ${amanha.toISODate()}`)
+kb.paragraph(`Amanha: ${amanha.toISODate()}`)
 
 const semanaPassada = hoje.minus({ days: 7 })
-dv.paragraph(`Semana passada: ${semanaPassada.toISODate()}`)
+kb.paragraph(`Semana passada: ${semanaPassada.toISODate()}`)
 
 const inicioSemana = hoje.startOf('week')
-dv.paragraph(`Inicio da semana (segunda): ${inicioSemana.toISODate()}`)
+kb.paragraph(`Inicio da semana (segunda): ${inicioSemana.toISODate()}`)
 
 const inicioMes = hoje.startOf('month')
-dv.paragraph(`Inicio do mes: ${inicioMes.toISODate()}`)
+kb.paragraph(`Inicio do mes: ${inicioMes.toISODate()}`)
 
 // Comparacao
-const d1 = dv.date("2026-02-13")
-const d2 = dv.date("2026-02-13")
-const d3 = dv.date("2026-02-14")
-dv.paragraph(`Mesmo dia (13 vs 13): ${d1.hasSame(d2, 'day')}`)
-dv.paragraph(`Mesmo dia (13 vs 14): ${d1.hasSame(d3, 'day')}`)
-dv.paragraph(`d1 < d3: ${d1 < d3}`)
+const d1 = kb.date("2026-02-13")
+const d2 = kb.date("2026-02-13")
+const d3 = kb.date("2026-02-14")
+kb.paragraph(`Mesmo dia (13 vs 13): ${d1.hasSame(d2, 'day')}`)
+kb.paragraph(`Mesmo dia (13 vs 14): ${d1.hasSame(d3, 'day')}`)
+kb.paragraph(`d1 < d3: ${d1 < d3}`)
 ```
 
 %%
@@ -4140,26 +4140,26 @@ ESPERADO:
 ## 7. DataArray — Proxy e Chaining
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
 
-dv.header(3, "DataArray Proxy e Chaining")
-dv.paragraph(`Total de paginas: ${pages.length}`)
+kb.header(3, "DataArray Proxy e Chaining")
+kb.paragraph(`Total de paginas: ${pages.length}`)
 
 // Proxy deep access
 const basenames = pages.file.basename
-dv.paragraph(`Basenames: ${basenames.join(", ")}`)
+kb.paragraph(`Basenames: ${basenames.join(", ")}`)
 
 // Tags (flatten via to())
 const allTags = pages.file.tags.distinct()
-dv.paragraph(`Tags unicas: ${allTags.join(", ")}`)
+kb.paragraph(`Tags unicas: ${allTags.join(", ")}`)
 
 // Chaining complexo
-const projectPages = dv.pages('#type/project')
+const projectPages = kb.pages('#type/project')
     .sort(p => p.priority)
     .limit(5)
 
-dv.header(4, `Projetos por prioridade (${projectPages.length})`)
-dv.table(
+kb.header(4, `Projetos por prioridade (${projectPages.length})`)
+kb.table(
     ["Projeto", "Status", "Prioridade"],
     projectPages.map(p => [p.file.link, p.status, p.priority])
 )
@@ -4178,13 +4178,13 @@ ESPERADO:
 ## 8. Projetos Ativos — Filtro por Frontmatter
 
 ```queryjs
-const ativos = dv.pages()
+const ativos = kb.pages()
     .where(p => p.status === "active")
 
-dv.header(3, `Projetos Ativos (${ativos.length})`)
+kb.header(3, `Projetos Ativos (${ativos.length})`)
 
 for (const p of ativos) {
-    const el = dv.el('div', '', {
+    const el = kb.el('div', '', {
         attr: {
             style: 'padding: 8px 12px; margin: 4px 0; border-radius: 6px; border: 1px solid rgba(100,200,100,0.3); background: rgba(100,200,100,0.05);'
         }
@@ -4206,21 +4206,21 @@ for (const p of ativos) {
 ESPERADO:
 - Header "Projetos Ativos (1)" (apenas project-kokobrain tem status: active)
 - Card estilizado com borda verde e badge "P1"
-- Demonstra dv.el() + DOM manipulation direta
+- Demonstra kb.el() + DOM manipulation direta
 %%
 
 ## 9. GroupBy — Notas Agrupadas por Tag
 
 ```queryjs
-const meetings = dv.pages('#type/meeting')
+const meetings = kb.pages('#type/meeting')
 const grouped = meetings.groupBy(p => {
     const teamTag = p.file.tags.find(t => t.startsWith('team/'))
     return teamTag ? teamTag.replace('team/', '') : 'sem-time'
 })
 
 for (const group of grouped) {
-    dv.header(4, `Time: ${group.key} (${group.rows.length})`)
-    dv.list(group.rows.file.link)
+    kb.header(4, `Time: ${group.key} (${group.rows.length})`)
+    kb.list(group.rows.file.link)
 }
 ```
 
@@ -4235,28 +4235,28 @@ ESPERADO:
 
 ```queryjs
 // Busca o daily de 13/02 que tem links para meetings
-const daily13 = dv.pages()
+const daily13 = kb.pages()
     .where(p => p.file.basename === "daily-2026-02-13")
     .first()
 
 if (daily13) {
-    dv.header(3, `Links de ${daily13.file.basename}`)
+    kb.header(3, `Links de ${daily13.file.basename}`)
 
-    dv.header(4, `Outlinks (${daily13.file.outlinks.length})`)
+    kb.header(4, `Outlinks (${daily13.file.outlinks.length})`)
     if (daily13.file.outlinks.length > 0) {
-        dv.list(daily13.file.outlinks)
+        kb.list(daily13.file.outlinks)
     } else {
-        dv.paragraph("Nenhum outlink encontrado")
+        kb.paragraph("Nenhum outlink encontrado")
     }
 
-    dv.header(4, `Inlinks (${daily13.file.inlinks.length})`)
+    kb.header(4, `Inlinks (${daily13.file.inlinks.length})`)
     if (daily13.file.inlinks.length > 0) {
-        dv.list(daily13.file.inlinks)
+        kb.list(daily13.file.inlinks)
     } else {
-        dv.paragraph("Nenhum inlink encontrado")
+        kb.paragraph("Nenhum inlink encontrado")
     }
 } else {
-    dv.paragraph("daily-2026-02-13 nao encontrado no vault")
+    kb.paragraph("daily-2026-02-13 nao encontrado no vault")
 }
 ```
 
@@ -4284,14 +4284,14 @@ COMO TESTAR:
 
 ---
 
-## 1. Dashboard — Resumo do Vault (dv.ui.cards)
+## 1. Dashboard — Resumo do Vault (kb.ui.cards)
 
 ```queryjs
-const all = dv.pages()
+const all = kb.pages()
 const withTags = all.where(p => p.file.tags.length > 0)
 const withStatus = all.where(p => p.status !== undefined)
 
-dv.ui.cards([
+kb.ui.cards([
     { label: 'Total Notes', value: all.length, color: 'blue', icon: '📝' },
     { label: 'With Tags', value: withTags.length, color: 'green', icon: '🏷️' },
     { label: 'With Status', value: withStatus.length, color: 'orange', icon: '📊' },
@@ -4311,17 +4311,17 @@ ESPERADO:
 ## 2. Statistics — Aggregations (sum, avg, min, max, stats)
 
 ```queryjs
-const dailies = dv.pages('#type/journal/daily')
+const dailies = kb.pages('#type/journal/daily')
 
 if (dailies.length === 0) {
-    dv.paragraph("Nenhum daily note encontrado com tag type/journal/daily")
+    kb.paragraph("Nenhum daily note encontrado com tag type/journal/daily")
 } else {
     const sleepValues = dailies
         .where(p => p.life_track_sleep_quality !== undefined)
         .map(p => p.life_track_sleep_quality)
 
-    dv.header(3, "Sleep Quality Stats")
-    dv.table(
+    kb.header(3, "Sleep Quality Stats")
+    kb.table(
         ["Metric", "Value"],
         [
             ["Total entries", sleepValues.length],
@@ -4334,7 +4334,7 @@ if (dailies.length === 0) {
 
     // Alternatively, get everything at once with stats()
     const s = sleepValues.stats()
-    dv.paragraph(`stats() → sum: ${s.sum}, avg: ${s.avg.toFixed(1)}, min: ${s.min}, max: ${s.max}, count: ${s.count}`)
+    kb.paragraph(`stats() → sum: ${s.sum}, avg: ${s.avg.toFixed(1)}, min: ${s.min}, max: ${s.max}, count: ${s.count}`)
 }
 ```
 
@@ -4345,27 +4345,27 @@ ESPERADO:
 - Linha extra mostrando stats() com todos os valores de uma vez
 %%
 
-## 3. Progress Bars — dv.ui.table + dv.ui.progressBar
+## 3. Progress Bars — kb.ui.table + kb.ui.progressBar
 
 ```queryjs
-const dailies = dv.pages('#type/journal/daily')
+const dailies = kb.pages('#type/journal/daily')
     .where(p => p.life_track_sleep_quality !== undefined)
     .sort(p => p.file.basename)
 
-const s = dailies.map(p => dv.number(p.life_track_sleep_quality)).stats()
+const s = dailies.map(p => kb.number(p.life_track_sleep_quality)).stats()
 
-dv.header(3, "Daily Metrics Overview")
-dv.ui.table(
+kb.header(3, "Daily Metrics Overview")
+kb.ui.table(
     ["Day", "Sleep", "Energy", "Mood"],
     dailies.map(p => {
-        const sleep = dv.number(p.life_track_sleep_quality)
-        const energy = dv.number(p.life_track_energy)
-        const mood = dv.number(p.life_track_mood)
+        const sleep = kb.number(p.life_track_sleep_quality)
+        const energy = kb.number(p.life_track_energy)
+        const mood = kb.number(p.life_track_mood)
         return [
             p.file.basename.replace('daily-2026-02-', '02/'),
-            dv.ui.progressBar(sleep, 5),
-            dv.ui.progressBar(energy, 5),
-            dv.ui.progressBar(mood, 5),
+            kb.ui.progressBar(sleep, 5),
+            kb.ui.progressBar(energy, 5),
+            kb.ui.progressBar(mood, 5),
         ]
     }),
     {
@@ -4384,15 +4384,15 @@ ESPERADO:
 - Footer com "Average" e o valor medio de sleep
 %%
 
-## 4. Status Cards — dv.ui.statusCards
+## 4. Status Cards — kb.ui.statusCards
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
     .where(p => p.status !== undefined)
 
-dv.header(3, `All Items by Status (${pages.length})`)
+kb.header(3, `All Items by Status (${pages.length})`)
 
-dv.ui.statusCards(
+kb.ui.statusCards(
     pages.map(p => ({
         title: p.file.basename,
         status: p.status,
@@ -4412,38 +4412,38 @@ ESPERADO:
 ## 5. DataArray Advanced Methods
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
 
-dv.header(3, "DataArray Method Tests")
+kb.header(3, "DataArray Method Tests")
 
 // .some() / .every() / .none()
 const hasTags = pages.some(p => p.file.tags.length > 0)
 const allHaveTags = pages.every(p => p.file.tags.length > 0)
 const noneEmpty = pages.none(p => p.file.basename === '')
 
-dv.paragraph(`some() have tags: ${hasTags}`)
-dv.paragraph(`every() have tags: ${allHaveTags}`)
-dv.paragraph(`none() have empty name: ${noneEmpty}`)
+kb.paragraph(`some() have tags: ${hasTags}`)
+kb.paragraph(`every() have tags: ${allHaveTags}`)
+kb.paragraph(`none() have empty name: ${noneEmpty}`)
 
 // .find() / .findIndex()
 const found = pages.find(p => p.file.basename.includes('project'))
-dv.paragraph(`find('project'): ${found ? found.file.basename : 'not found'}`)
+kb.paragraph(`find('project'): ${found ? found.file.basename : 'not found'}`)
 
 const idx = pages.findIndex(p => p.file.basename.includes('project'))
-dv.paragraph(`findIndex('project'): ${idx}`)
+kb.paragraph(`findIndex('project'): ${idx}`)
 
 // .flatMap()
 const allTagsFlat = pages.flatMap(p => p.file.tags)
-dv.paragraph(`flatMap tags count: ${allTagsFlat.length}`)
-dv.paragraph(`distinct tags: ${allTagsFlat.distinct().join(', ')}`)
+kb.paragraph(`flatMap tags count: ${allTagsFlat.length}`)
+kb.paragraph(`distinct tags: ${allTagsFlat.distinct().join(', ')}`)
 
 // .slice()
 const sliced = pages.slice(0, 3)
-dv.paragraph(`slice(0,3) length: ${sliced.length}`)
+kb.paragraph(`slice(0,3) length: ${sliced.length}`)
 
 // .includes()
 const firstPage = pages.first()
-dv.paragraph(`includes(first page): ${pages.includes(firstPage)}`)
+kb.paragraph(`includes(first page): ${pages.includes(firstPage)}`)
 ```
 
 %%
@@ -4461,30 +4461,30 @@ ESPERADO:
 ## 6. DVDateTime — Formatting and Comparison
 
 ```queryjs
-const d1 = dv.date("2026-02-13")
-const d2 = dv.date("2026-02-15")
+const d1 = kb.date("2026-02-13")
+const d2 = kb.date("2026-02-15")
 
-dv.header(3, "Date Formatting")
-dv.paragraph(`toISODate: ${d1.toISODate()}`)
-dv.paragraph(`toFormat('yyyy/MM/dd'): ${d1.toFormat('yyyy/MM/dd')}`)
-dv.paragraph(`toFormat('dd-MM-yyyy'): ${d1.toFormat('dd-MM-yyyy')}`)
+kb.header(3, "Date Formatting")
+kb.paragraph(`toISODate: ${d1.toISODate()}`)
+kb.paragraph(`toFormat('yyyy/MM/dd'): ${d1.toFormat('yyyy/MM/dd')}`)
+kb.paragraph(`toFormat('dd-MM-yyyy'): ${d1.toFormat('dd-MM-yyyy')}`)
 
-dv.header(3, "Date Comparison")
-dv.paragraph(`d1 < d2: ${d1 < d2}`)
-dv.paragraph(`d1 > d2: ${d1 > d2}`)
-dv.paragraph(`d1 == d2: ${d1.valueOf() === d2.valueOf()}`)
-dv.paragraph(`hasSame day: ${d1.hasSame(d2, 'day')}`)
-dv.paragraph(`hasSame month: ${d1.hasSame(d2, 'month')}`)
-dv.paragraph(`hasSame year: ${d1.hasSame(d2, 'year')}`)
+kb.header(3, "Date Comparison")
+kb.paragraph(`d1 < d2: ${d1 < d2}`)
+kb.paragraph(`d1 > d2: ${d1 > d2}`)
+kb.paragraph(`d1 == d2: ${d1.valueOf() === d2.valueOf()}`)
+kb.paragraph(`hasSame day: ${d1.hasSame(d2, 'day')}`)
+kb.paragraph(`hasSame month: ${d1.hasSame(d2, 'month')}`)
+kb.paragraph(`hasSame year: ${d1.hasSame(d2, 'year')}`)
 
-dv.header(3, "Date Arithmetic")
+kb.header(3, "Date Arithmetic")
 const nextWeek = d1.plus({ days: 7 })
 const lastMonth = d1.minus({ months: 1 })
-dv.paragraph(`+7 days: ${nextWeek.toISODate()}`)
-dv.paragraph(`-1 month: ${lastMonth.toISODate()}`)
-dv.paragraph(`Start of week: ${d1.startOf('week').toISODate()}`)
-dv.paragraph(`Start of month: ${d1.startOf('month').toISODate()}`)
-dv.paragraph(`Start of year: ${d1.startOf('year').toISODate()}`)
+kb.paragraph(`+7 days: ${nextWeek.toISODate()}`)
+kb.paragraph(`-1 month: ${lastMonth.toISODate()}`)
+kb.paragraph(`Start of week: ${d1.startOf('week').toISODate()}`)
+kb.paragraph(`Start of month: ${d1.startOf('month').toISODate()}`)
+kb.paragraph(`Start of year: ${d1.startOf('year').toISODate()}`)
 ```
 
 %%
@@ -4502,19 +4502,19 @@ ESPERADO:
 - Start of year: 2026-01-01
 %%
 
-## 7. Timeline — dv.ui.timeline
+## 7. Timeline — kb.ui.timeline
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
     .where(p => p.created !== undefined)
     .sort(p => {
         const c = p.created
         return typeof c.ts !== 'undefined' ? c.ts : 0
     }, 'desc')
 
-dv.header(3, `Timeline (${pages.length} notes)`)
+kb.header(3, `Timeline (${pages.length} notes)`)
 
-dv.ui.timeline(
+kb.ui.timeline(
     pages.map(p => {
         const c = p.created
         const dateStr = typeof c.toISODate === 'function'
@@ -4539,25 +4539,25 @@ ESPERADO:
 - Datas: 2026-02-13 (meetings + daily), 2026-02-10 (meeting + daily), etc.
 %%
 
-## 8. Heatmap — dv.ui.heatmap
+## 8. Heatmap — kb.ui.heatmap
 
 ```queryjs
-const dailies = dv.pages('#type/journal/daily')
+const dailies = kb.pages('#type/journal/daily')
     .where(p => p.created !== undefined)
     .sort(p => p.created)
 
 if (dailies.length === 0) {
-    dv.paragraph("No daily notes found")
+    kb.paragraph("No daily notes found")
 } else {
-    dv.header(3, "Sleep Quality Heatmap")
+    kb.header(3, "Sleep Quality Heatmap")
 
-    dv.ui.heatmap(dailies, {
-        value: p => dv.number(p.life_track_sleep_quality),
+    kb.ui.heatmap(dailies, {
+        value: p => kb.number(p.life_track_sleep_quality),
         label: p => {
             const c = p.created
             return typeof c.toISODate === 'function' ? c.toISODate().slice(5) : ''
         },
-        tooltip: p => `${p.file.basename}: ${dv.number(p.life_track_sleep_quality)}/5`,
+        tooltip: p => `${p.file.basename}: ${kb.number(p.life_track_sleep_quality)}/5`,
         max: 5,
     })
 }
@@ -4576,15 +4576,15 @@ ESPERADO:
 ## 9. Cross-Reference — Related Notes
 
 ```queryjs
-const current = dv.current()
+const current = kb.current()
 if (!current) {
-    dv.paragraph("Current page not found in index")
+    kb.paragraph("Current page not found in index")
 } else {
     const myTags = current.file.tags
     if (myTags.length === 0) {
-        dv.paragraph("This file has no tags — cannot find related notes")
+        kb.paragraph("This file has no tags — cannot find related notes")
     } else {
-        const related = dv.pages()
+        const related = kb.pages()
             .where(p => p.file.path !== current.file.path)
             .where(p => p.file.tags.some(t => myTags.includes(t)))
             .sort(p => {
@@ -4593,12 +4593,12 @@ if (!current) {
             })
             .limit(10)
 
-        dv.header(3, `Related Notes (${related.length})`)
+        kb.header(3, `Related Notes (${related.length})`)
 
         if (related.length === 0) {
-            dv.paragraph("No related notes found")
+            kb.paragraph("No related notes found")
         } else {
-            dv.table(
+            kb.table(
                 ["Note", "Shared Tags", "Count"],
                 related.map(p => {
                     const shared = p.file.tags.filter(t => myTags.includes(t))
@@ -4621,7 +4621,7 @@ ESPERADO:
 ## 10. Multi-Sort and Reverse
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
     .where(p => p.created !== undefined)
 
 // Sort ascending by created date
@@ -4630,8 +4630,8 @@ const ascending = pages.sort(p => {
     return typeof c.ts !== 'undefined' ? c.ts : 0
 })
 
-dv.header(4, "Oldest First")
-dv.table(
+kb.header(4, "Oldest First")
+kb.table(
     ["Note", "Created"],
     ascending.limit(5).map(p => [
         p.file.link,
@@ -4645,8 +4645,8 @@ const descending = pages.sort(p => {
     return typeof c.ts !== 'undefined' ? c.ts : 0
 }, 'desc')
 
-dv.header(4, "Newest First")
-dv.table(
+kb.header(4, "Newest First")
+kb.table(
     ["Note", "Created"],
     descending.limit(5).map(p => [
         p.file.link,
@@ -4662,13 +4662,13 @@ ESPERADO:
 - Ambas limitadas a 5 resultados
 %%
 
-## 11. Tag Cloud — dv.ui.tagCloud
+## 11. Tag Cloud — kb.ui.tagCloud
 
 ```queryjs
-const allTags = dv.pages().file.tags.array().flat()
+const allTags = kb.pages().file.tags.array().flat()
 
-dv.header(3, `Tag Cloud (${dv.array(allTags).distinct().length} unique tags)`)
-dv.ui.tagCloud(allTags)
+kb.header(3, `Tag Cloud (${kb.array(allTags).distinct().length} unique tags)`)
+kb.ui.tagCloud(allTags)
 ```
 
 %%
@@ -4683,25 +4683,25 @@ ESPERADO:
 ## 12. Multiple Blocks Interacting via DOM
 
 ```queryjs
-dv.header(3, "Block A: File Count")
-const count = dv.pages().length
-dv.paragraph(`There are ${count} files in this vault.`)
+kb.header(3, "Block A: File Count")
+const count = kb.pages().length
+kb.paragraph(`There are ${count} files in this vault.`)
 ```
 
 ```queryjs
-dv.header(3, "Block B: Tag Summary")
-const tags = dv.pages().file.tags.distinct()
-dv.paragraph(`There are ${tags.length} unique tags: ${tags.sort(t => t).join(', ')}`)
+kb.header(3, "Block B: Tag Summary")
+const tags = kb.pages().file.tags.distinct()
+kb.paragraph(`There are ${tags.length} unique tags: ${tags.sort(t => t).join(', ')}`)
 ```
 
 ```queryjs
-dv.header(3, "Block C: Status Summary")
-const statuses = dv.pages()
+kb.header(3, "Block C: Status Summary")
+const statuses = kb.pages()
     .where(p => p.status !== undefined)
     .groupBy(p => p.status)
 
 for (const group of statuses) {
-    dv.paragraph(`${group.key}: ${group.rows.length} note(s)`)
+    kb.paragraph(`${group.key}: ${group.rows.length} note(s)`)
 }
 ```
 
@@ -4714,29 +4714,29 @@ ESPERADO:
 - Cada bloco e independente — cursor em um nao afeta os outros
 %%
 
-## 13. dv.array() Wrapping and Chaining
+## 13. kb.array() Wrapping and Chaining
 
 ```queryjs
 // Wrap raw array
 const raw = [5, 3, 8, 1, 9, 2, 7]
-const da = dv.array(raw)
+const da = kb.array(raw)
 
-dv.header(3, "dv.array() Tests")
-dv.paragraph(`Original: ${da.join(', ')}`)
-dv.paragraph(`Sorted asc: ${da.sort(x => x).join(', ')}`)
-dv.paragraph(`Sorted desc: ${da.sort(x => x, 'desc').join(', ')}`)
-dv.paragraph(`Where > 4: ${da.where(x => x > 4).join(', ')}`)
-dv.paragraph(`First: ${da.sort(x => x).first()}`)
-dv.paragraph(`Last: ${da.sort(x => x).last()}`)
-dv.paragraph(`Length: ${da.length}`)
-dv.paragraph(`isArray: ${dv.isArray(da)}`)
+kb.header(3, "kb.array() Tests")
+kb.paragraph(`Original: ${da.join(', ')}`)
+kb.paragraph(`Sorted asc: ${da.sort(x => x).join(', ')}`)
+kb.paragraph(`Sorted desc: ${da.sort(x => x, 'desc').join(', ')}`)
+kb.paragraph(`Where > 4: ${da.where(x => x > 4).join(', ')}`)
+kb.paragraph(`First: ${da.sort(x => x).first()}`)
+kb.paragraph(`Last: ${da.sort(x => x).last()}`)
+kb.paragraph(`Length: ${da.length}`)
+kb.paragraph(`isArray: ${kb.isArray(da)}`)
 
 // Chaining
-const result = dv.array([10, 20, 30, 40, 50])
+const result = kb.array([10, 20, 30, 40, 50])
     .where(x => x > 15)
     .map(x => x * 2)
     .limit(2)
-dv.paragraph(`Chain (>15, *2, limit 2): ${result.join(', ')}`)
+kb.paragraph(`Chain (>15, *2, limit 2): ${result.join(', ')}`)
 ```
 
 %%
@@ -4755,12 +4755,12 @@ ESPERADO:
 ## 14. Frontmatter Date Auto-Conversion
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
     .where(p => p.created !== undefined)
     .limit(5)
 
-dv.header(3, "Date Type Detection")
-dv.table(
+kb.header(3, "Date Type Detection")
+kb.table(
     ["Note", "Created Type", "Year", "Month", "Day", "ISO"],
     pages.map(p => {
         const c = p.created
@@ -4789,15 +4789,15 @@ ESPERADO:
 ## 15. Error Recovery — Partial Render
 
 ```queryjs
-dv.header(3, "Before Error")
-dv.paragraph("This paragraph renders before the error")
-dv.list(["Item 1", "Item 2", "Item 3"])
+kb.header(3, "Before Error")
+kb.paragraph("This paragraph renders before the error")
+kb.list(["Item 1", "Item 2", "Item 3"])
 
 // Force an error
 const x = undefined
 x.crash()
 
-dv.paragraph("This will NOT render (after error)")
+kb.paragraph("This will NOT render (after error)")
 ```
 
 %%
@@ -4814,32 +4814,32 @@ ESPERADO:
 ## 16. Aggregate Methods — countBy, reduce, stats
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
 
-dv.header(3, "countBy — Tag Frequency")
+kb.header(3, "countBy — Tag Frequency")
 const allTags = pages.flatMap(p => p.file.tags)
 const tagCounts = allTags.countBy()
-dv.table(
+kb.table(
     ["Tag", "Count"],
     Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).map(([tag, count]) => [tag, count])
 )
 
-dv.header(3, "countBy — Status Distribution")
+kb.header(3, "countBy — Status Distribution")
 const statusCounts = pages.where(p => p.status !== undefined).countBy(p => p.status)
-dv.table(
+kb.table(
     ["Status", "Count"],
     Object.entries(statusCounts).map(([status, count]) => [status, count])
 )
 
-dv.header(3, "reduce — Total File Size")
+kb.header(3, "reduce — Total File Size")
 const totalSize = pages.reduce((acc, p) => acc + p.file.size, 0)
-dv.paragraph(`Total vault size: ${(totalSize / 1024).toFixed(1)} KB across ${pages.length} files`)
+kb.paragraph(`Total vault size: ${(totalSize / 1024).toFixed(1)} KB across ${pages.length} files`)
 
-dv.header(3, "Aggregate with key function")
+kb.header(3, "Aggregate with key function")
 const avgSize = pages.avg(p => p.file.size)
 const minSize = pages.min(p => p.file.size)
 const maxSize = pages.max(p => p.file.size)
-dv.paragraph(`File sizes → avg: ${avgSize.toFixed(0)} bytes, min: ${minSize}, max: ${maxSize}`)
+kb.paragraph(`File sizes → avg: ${avgSize.toFixed(0)} bytes, min: ${minSize}, max: ${maxSize}`)
 ```
 
 %%
@@ -4851,14 +4851,14 @@ ESPERADO:
 - Demonstra countBy(), reduce(), avg(), min(), max() com key functions
 %%
 
-## 17. Enhanced Tables — dv.ui.table (align, striped, footer, rowStyle)
+## 17. Enhanced Tables — kb.ui.table (align, striped, footer, rowStyle)
 
 ```queryjs
-const pages = dv.pages()
+const pages = kb.pages()
     .where(p => p.status !== undefined || p.file.tags.length > 0)
 
-dv.header(3, "Styled Table — Alignment + Striping + Footer")
-dv.ui.table(
+kb.header(3, "Styled Table — Alignment + Striping + Footer")
+kb.ui.table(
     ["Note", "Status", "Tags", "Size"],
     pages.map(p => [
         p.file.link,
@@ -4878,8 +4878,8 @@ dv.ui.table(
     }
 )
 
-dv.header(3, "Conditional Row Styling")
-dv.ui.table(
+kb.header(3, "Conditional Row Styling")
+kb.ui.table(
     ["Note", "Status"],
     pages.map(p => [p.file.basename, p.status || 'none']),
     {
@@ -4905,24 +4905,24 @@ ESPERADO:
   - Demais sem fundo especial
 %%
 
-## 18. Dashboard Completo — Combinando dv.ui + Aggregates
+## 18. Dashboard Completo — Combinando kb.ui + Aggregates
 
 ```queryjs
-const all = dv.pages()
+const all = kb.pages()
 const dailies = all.where(p => p.file.tags.some(t => t === 'type/journal/daily'))
 const withStatus = all.where(p => p.status !== undefined)
 
 // Cards com aggregates
-dv.ui.cards([
+kb.ui.cards([
     { label: 'Total Notes', value: all.length, color: 'blue', icon: '📝' },
     { label: 'Daily Notes', value: dailies.length, color: 'green', icon: '📅' },
-    { label: 'Avg Sleep', value: dailies.avg(p => dv.number(p.life_track_sleep_quality)).toFixed(1), color: 'purple', icon: '😴' },
-    { label: 'Best Sleep', value: dailies.max(p => dv.number(p.life_track_sleep_quality)), color: 'yellow', icon: '⭐' },
+    { label: 'Avg Sleep', value: dailies.avg(p => kb.number(p.life_track_sleep_quality)).toFixed(1), color: 'purple', icon: '😴' },
+    { label: 'Best Sleep', value: dailies.max(p => kb.number(p.life_track_sleep_quality)), color: 'yellow', icon: '⭐' },
 ], { columns: 4 })
 
 // Status cards com badge
-dv.header(3, "Projects")
-dv.ui.statusCards(
+kb.header(3, "Projects")
+kb.ui.statusCards(
     withStatus.map(p => ({
         title: p.file.basename,
         status: p.status,
@@ -4931,38 +4931,38 @@ dv.ui.statusCards(
 )
 
 // Sleep heatmap
-dv.header(3, "Sleep This Week")
-dv.ui.heatmap(dailies, {
-    value: p => dv.number(p.life_track_sleep_quality),
+kb.header(3, "Sleep This Week")
+kb.ui.heatmap(dailies, {
+    value: p => kb.number(p.life_track_sleep_quality),
     label: p => p.file.basename.replace('daily-2026-02-', ''),
     max: 5,
 })
 
 // Metrics table with progress bars, striping, and footer
-dv.header(3, "Daily Breakdown")
-dv.ui.table(
+kb.header(3, "Daily Breakdown")
+kb.ui.table(
     ["Day", "Sleep", "Energy", "Mood"],
     dailies.sort(p => p.file.basename).map(p => [
         p.file.basename.replace('daily-2026-02-', '02/'),
-        dv.ui.progressBar(dv.number(p.life_track_sleep_quality), 5),
-        dv.ui.progressBar(dv.number(p.life_track_energy), 5),
-        dv.ui.progressBar(dv.number(p.life_track_mood), 5),
+        kb.ui.progressBar(kb.number(p.life_track_sleep_quality), 5),
+        kb.ui.progressBar(kb.number(p.life_track_energy), 5),
+        kb.ui.progressBar(kb.number(p.life_track_mood), 5),
     ]),
     {
         striped: true,
         align: ['left', 'center', 'center', 'center'],
         footer: [
             `${dailies.length} days`,
-            `avg ${dailies.avg(p => dv.number(p.life_track_sleep_quality)).toFixed(1)}`,
-            `avg ${dailies.avg(p => dv.number(p.life_track_energy)).toFixed(1)}`,
-            `avg ${dailies.avg(p => dv.number(p.life_track_mood)).toFixed(1)}`,
+            `avg ${dailies.avg(p => kb.number(p.life_track_sleep_quality)).toFixed(1)}`,
+            `avg ${dailies.avg(p => kb.number(p.life_track_energy)).toFixed(1)}`,
+            `avg ${dailies.avg(p => kb.number(p.life_track_mood)).toFixed(1)}`,
         ],
     }
 )
 
 // Tag cloud
-dv.header(3, "Tags")
-dv.ui.tagCloud(all.flatMap(p => p.file.tags).array())
+kb.header(3, "Tags")
+kb.ui.tagCloud(all.flatMap(p => p.file.tags).array())
 ```
 
 %%
