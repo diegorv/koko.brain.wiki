@@ -224,6 +224,47 @@ kb.table(
 
 ---
 
+## `__system/queryjs/note-shortlist.js`
+
+```javascript
+// Curated link list demonstrating kb.list with KBLink items, plus
+// kb.fileLink for hand-built links and kb.page for fetching a specific
+// note by path. kb.list renders KBLink entries as clickable wikilinks
+// while keeping plain strings as plain bullets.
+
+const items = [];
+
+// 1. Hand-built link to a known path (custom display text).
+items.push(kb.fileLink("Inbox/README.md", false, "📥 Inbox README"));
+
+// 2. Look up a specific note (or fall back to a plain string).
+const current = kb.current();
+if (current) items.push(current.file.link);
+
+// 3. Pages matching a tag, top 5 most recently edited.
+const recentMeetings = kb.pages('#meeting')
+	.sort(p => -kb.number(p.file.mtime))
+	.slice(0, 5);
+for (const p of recentMeetings) items.push(p.file.link);
+
+// 4. Plain strings still work — they render as non-clickable bullets.
+items.push("(end of shortlist)");
+
+kb.list(items);
+
+// 5. Demonstrate kb.page directly: pull a single page by path and render
+//    a header that links back to it. kb.page returns undefined if the
+//    note doesn't exist.
+const readme = kb.page("README.md");
+if (readme) {
+	kb.header(3, readme.file.link);
+	kb.paragraph(`Last touched: ${readme.file.mtime ?? "(unknown)"}`);
+}
+
+```
+
+---
+
 ## `__system/queryjs/open-tasks.js`
 
 ```javascript
@@ -247,6 +288,75 @@ if (pages.length === 0) {
 			p.file.tasks.filter(t => !t.completed && t.text.trim() !== "")
 		);
 	}
+}
+
+```
+
+---
+
+## `__system/queryjs/project-progress-bars.js`
+
+```javascript
+// Project progress table using kb.ui.progressBar inside table cells.
+// `progressBar` returns a *string* (unicode bar), so it composes with
+// kb.ui.table and the regular kb.table render path.
+
+const projects = kb.pages('#project')
+	.sort(p => -kb.number(p.progress));
+
+if (projects.length === 0) {
+	kb.paragraph("No notes tagged #project.");
+} else {
+	kb.ui.table(
+		["Project", "Status", "Progress"],
+		projects.map(p => {
+			const value = Math.max(0, Math.min(100, kb.number(p.progress)));
+			return [
+				p.file.link,
+				p.status ?? '—',
+				kb.ui.progressBar(value, 100, { width: 18, showValue: true }),
+			];
+		}),
+		{
+			align: ['left', 'left', 'left'],
+			striped: true,
+		},
+	);
+}
+
+```
+
+---
+
+## `__system/queryjs/project-status-cards.js`
+
+```javascript
+// Status board — one card per project, colored by status.
+// Demonstrates kb.ui.statusCards with a custom color map and subtitles
+// pulled from tags.
+
+const projects = kb.pages('#project')
+	.sort(p => p.status || 'zz-unknown');
+
+if (projects.length === 0) {
+	kb.paragraph("No notes tagged #project yet.");
+} else {
+	kb.ui.statusCards(
+		projects.map(p => ({
+			title: p.file.basename,
+			status: p.status ?? 'unknown',
+			subtitle: p.file.tags.filter(t => t !== 'project').join(' · ') || '—',
+		})).array(),
+		{
+			colors: {
+				active:    { bg: 'rgba(34,197,94,0.12)',  border: 'rgba(34,197,94,0.6)' },
+				blocked:   { bg: 'rgba(239,68,68,0.12)',  border: 'rgba(239,68,68,0.6)' },
+				review:    { bg: 'rgba(234,179,8,0.12)',  border: 'rgba(234,179,8,0.6)' },
+				done:      { bg: 'rgba(148,163,184,0.12)', border: 'rgba(148,163,184,0.6)' },
+				unknown:   { bg: 'rgba(100,116,139,0.08)', border: 'rgba(100,116,139,0.4)' },
+			},
+		},
+	);
 }
 
 ```
@@ -425,6 +535,41 @@ kb.table(
 
 ---
 
+## `__system/queryjs/recent-edits-timeline.js`
+
+```javascript
+// Recent edits — chronological feed grouped by day.
+// Demonstrates kb.ui.timeline. Uses the file mtime to date each entry and
+// kb.tryDate to skip entries without a parseable timestamp.
+
+const recent = kb.pages()
+	.sort(p => -kb.number(p.file.mtime))   // newest first
+	.slice(0, 20)
+	.map(p => {
+		const dt = kb.tryDate(p.file.mtime);
+		if (!dt) return null;
+		return {
+			date: dt.toFormat("yyyy-MM-dd"),
+			title: p.file.basename,
+			subtitle: p.file.folder || '(root)',
+			dotColor: p.file.tags.includes('important')
+				? 'rgba(239,68,68,0.9)'
+				: undefined,
+		};
+	})
+	.array()
+	.filter(Boolean);
+
+if (recent.length === 0) {
+	kb.paragraph("No recently edited notes.");
+} else {
+	kb.ui.timeline(recent);
+}
+
+```
+
+---
+
 ## `__system/queryjs/recent-open-tasks.js`
 
 ```javascript
@@ -476,6 +621,94 @@ if (sorted.length === 0) {
 		["Tag", "Count"],
 		sorted.map(([tag, count]) => ["#" + tag, count])
 	);
+}
+
+```
+
+---
+
+## `__system/queryjs/tag-heatmap.js`
+
+```javascript
+// Tag intensity heatmap — color-scaled grid of every tag in the vault
+// sized by note count. Demonstrates kb.ui.heatmap (the non-calendar
+// variant). Use the calendar versions (kb.ui.heatmapCalendar /
+// yearlyCalendar) when the axis is dates; use this one for arbitrary
+// categorical data.
+
+const counts = new Map();
+for (const tag of kb.pages().flatMap(p => p.file.tags).array()) {
+	counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+
+const items = Array.from(counts.entries())
+	.map(([tag, count]) => ({ tag, count }))
+	.sort((a, b) => b.count - a.count)
+	.slice(0, 24);
+
+if (items.length === 0) {
+	kb.paragraph("No tags to plot.");
+} else {
+	kb.ui.heatmap(items, {
+		value: (it) => it.count,
+		label: (it) => it.tag,
+		tooltip: (it) => `${it.tag}: ${it.count} note${it.count === 1 ? '' : 's'}`,
+		cellSize: 80,
+		showLegend: true,
+	});
+}
+
+```
+
+---
+
+## `__system/queryjs/vault-overview-cards.js`
+
+```javascript
+// Vault overview dashboard — top of every weekly review.
+// Demonstrates kb.ui.cards for at-a-glance metrics with mixed icons and
+// preset color names.
+
+const allPages = kb.pages();
+const totalNotes = allPages.length;
+const projects = allPages.whereTag('project').length;
+const meetings = allPages.whereTag('meeting').length;
+const openTasks = allPages.flatMap(p => p.file.tasks.where(t => !t.completed)).length;
+const distinctTags = allPages.flatMap(p => p.file.tags).distinct().length;
+
+kb.ui.cards([
+	{ label: "Notes", value: totalNotes, icon: "📒", color: "blue" },
+	{ label: "Projects", value: projects, icon: "🚀", color: "purple" },
+	{ label: "Meetings", value: meetings, icon: "🤝", color: "orange" },
+	{ label: "Open tasks", value: openTasks, icon: "🛠️", color: openTasks > 20 ? "red" : "green" },
+	{ label: "Tags", value: distinctTags, icon: "🏷️", color: "gray" },
+], { columns: 5 });
+
+```
+
+---
+
+## `__system/queryjs/vault-tag-cloud.js`
+
+```javascript
+// Tag cloud — every tag in the vault, sized by usage count.
+// Demonstrates kb.ui.tagCloud. Pass either a string[] (it counts for you)
+// or a Map<tag, count> (manual control).
+
+const tagCounts = new Map();
+for (const tag of kb.pages().flatMap(p => p.file.tags).array()) {
+	tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+
+if (tagCounts.size === 0) {
+	kb.paragraph("No tags in this vault yet.");
+} else {
+	kb.ui.tagCloud(tagCounts, {
+		minFontSize: 12,
+		maxFontSize: 30,
+		color: "rgba(124,58,237,0.18)",
+		showCount: true,
+	});
 }
 
 ```
@@ -1562,6 +1795,61 @@ life_track_health_exercices: 0
 # Sunday 15/02
 
 Domingo de descanso. Leitura e netflix.
+
+```
+
+---
+
+## `dashboard.md`
+
+```markdown
+---
+type: dashboard
+tags: [dashboard]
+---
+
+# Vault dashboard
+
+A reusable dashboard that composes the new scripts in `__system/queryjs/`.
+Open this note in Kokobrain to see everything render at once.
+
+## Overview cards
+
+```queryjs
+kb.view("__system/queryjs/vault-overview-cards");
+```
+
+## Recent edits
+
+```queryjs
+kb.view("__system/queryjs/recent-edits-timeline");
+```
+
+## Projects
+
+```queryjs
+kb.view("__system/queryjs/project-status-cards");
+```
+
+```queryjs
+kb.view("__system/queryjs/project-progress-bars");
+```
+
+## Tags
+
+```queryjs
+kb.view("__system/queryjs/vault-tag-cloud");
+```
+
+```queryjs
+kb.view("__system/queryjs/tag-heatmap");
+```
+
+## Shortlist
+
+```queryjs
+kb.view("__system/queryjs/note-shortlist");
+```
 
 ```
 
