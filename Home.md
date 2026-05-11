@@ -43,6 +43,7 @@ After that, explore any topic that interests you.
 | 21 | [Kanban Board](Kanban) | Drag-and-drop task boards with lanes, cards, dates, colors, and tags |
 | 22 | [Auto Move](Auto-Move) | Automatically move notes to folders based on expression rules |
 | 23 | [Deep Links](Deep-Links) | Open notes and trigger actions from outside the app via `kokobrain://` URLs |
+| 24 | [Meta-Bind](Meta-Bind) | Interactive inline inputs and action buttons that read/write frontmatter |
 
 ## Conventions Used in This Guide
 
