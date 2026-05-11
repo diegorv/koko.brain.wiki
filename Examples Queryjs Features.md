@@ -4,6 +4,233 @@ Sample files for the **Queryjs Features** feature.
 
 ---
 
+## `__system/queryjs/_shared-open-tasks.js`
+
+```javascript
+// Shared renderer for "open tasks from #to-list pages" queries.
+// Applies the common task filter + groups-by-file rendering; the caller
+// decides which additional predicate (e.g. recency) to combine.
+//
+// Called via: kb.view('_system/queryjs/_shared-open-tasks', { ... })
+//
+// Expected `input`:
+//   extraFilter:  (page) => boolean — optional, applied in addition to
+//                 "has at least one open, non-empty task". Use it for
+//                 recency or folder/tag narrowing.
+//   emptyMessage: Shown when no page survives the filters.
+
+const { extraFilter, emptyMessage } = input;
+
+const hasOpenTasks = p =>
+  p.file.tasks.some(t => !t.completed && t.text.trim() !== "");
+
+let query = kb.pages("#to-list").where(hasOpenTasks);
+if (typeof extraFilter === 'function') {
+  query = query.where(extraFilter);
+}
+const pages = query.sort(p => p.file.ctime, "asc");
+
+if (pages.length === 0) {
+  kb.paragraph(emptyMessage);
+  return;
+}
+
+const subtitleStyle = "font-size: 11px; opacity: 0.6; margin-bottom: 6px; display: block;";
+
+for (const p of pages) {
+  const cdate = kb.date(p.file.ctime).toFormat("dd/MM");
+  const mdate = kb.date(p.file.mtime).toFormat("dd/MM/yyyy HH:mm");
+  kb.header(4, p.file.link);
+  kb.span(`(${cdate} → ${mdate})`, {
+    cls: "cm-lp-dvjs-subtitle",
+    attr: { style: subtitleStyle },
+  });
+  kb.taskList(
+    p.file.tasks.filter(t => !t.completed && t.text.trim() !== "")
+  );
+}
+
+```
+
+---
+
+## `__system/queryjs/_shared-period-radar.js`
+
+```javascript
+// Shared radar chart + averages table for "periodic" journal notes
+// (month / quarter / year rolling up weekly / monthly / quarterly children).
+//
+// Called via: kb.view('_system/queryjs/_shared-period-radar', { ... })
+//
+// Expected `input`:
+//   fields:       Array<{ key: string, label: string }>
+//   tag:          Tag of the child notes to aggregate, e.g. 'type/journal/weekly'
+//   periodType:   'month' | 'quarter' | 'year'
+//   colors:       string[] — one per dataset (cycles if notes > colors.length)
+//   header:       Table header, e.g. 'Monthly Averages'
+//   headerRow:    First column label, e.g. 'Area' | 'Practice' | 'Habit'
+//   emptyMessage: Shown when no note in the period has any data
+//   labelFn:      (note, index) => string — dataset label (e.g. "W17 (20/04)")
+
+const {
+  fields,
+  tag,
+  periodType,
+  colors,
+  header,
+  headerRow,
+  emptyMessage,
+  labelFn,
+} = input;
+
+const current = kb.current();
+if (!current?.created) {
+  kb.paragraph("*No created date found on this note.*");
+  return;
+}
+
+const base = kb.tryDate(current.created);
+if (!base) {
+  kb.paragraph("*Invalid created date.*");
+  return;
+}
+
+const notes = kb.pages(`#${tag}`)
+  .whereDate('created', base.startOf(periodType), base.endOf(periodType))
+  .sort(p => p.created, 'asc')
+  .array();
+
+const datasets = notes
+  .map((note, i) => {
+    const data = fields.map(f => kb.number(note[f.key]));
+    if (!data.some(v => v > 0)) return null;
+    return { label: labelFn(note, i), data, color: colors[i % colors.length] };
+  })
+  .filter(Boolean);
+
+if (datasets.length === 0) {
+  kb.paragraph(emptyMessage);
+  return;
+}
+
+await kb.ui.chart('radar', {
+  labels: fields.map(f => f.label),
+  datasets,
+  max: 5,
+  stepSize: 1,
+});
+
+kb.header(3, header);
+
+const notesWithData = notes.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
+const count = notesWithData.length || 1;
+const averages = fields.map(f => {
+  const sum = notesWithData.reduce((acc, n) => acc + kb.number(n[f.key]), 0);
+  return Math.round((sum / count) * 10) / 10;
+});
+
+kb.table(
+  [headerRow, "Avg", "Visual"],
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
+);
+
+```
+
+---
+
+## `__system/queryjs/_shared-weekly-radar.js`
+
+```javascript
+// Shared radar chart + averages table for weekly journal notes.
+// Aggregates #type/journal/daily notes for the week of the current note,
+// mapping each day Mon..Sun positionally.
+//
+// Called via: kb.view('_system/queryjs/_shared-weekly-radar', { ... })
+//
+// Expected `input`:
+//   fields:       Array<{ key: string, label: string }>
+//   header:       Table header, e.g. 'Weekly Averages'
+//   headerRow:    First column label, e.g. 'Metric' | 'Habit'
+//   emptyMessage: Shown when no day in the week has any data
+
+const { fields, header, headerRow, emptyMessage } = input;
+
+const current = kb.current();
+if (!current?.created) {
+  kb.paragraph("*No created date found on this note.*");
+  return;
+}
+
+const weekStart = kb.tryDate(current.created);
+if (!weekStart) {
+  kb.paragraph("*Invalid created date.*");
+  return;
+}
+
+const weekEnd = weekStart.plus({ days: 6 });
+const daysArr = kb.getDaysInRange(weekStart, weekEnd).array();
+
+const dayColors = [
+  'rgba(66,153,225,1)',   // Mon
+  'rgba(72,187,120,1)',   // Tue
+  'rgba(237,137,54,1)',   // Wed
+  'rgba(139,108,239,1)',  // Thu
+  'rgba(237,100,166,1)',  // Fri
+  'rgba(56,178,172,1)',   // Sat
+  'rgba(245,196,66,1)',   // Sun
+];
+const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+const noteByDay = kb.pages('#type/journal/daily')
+  .whereDate('created', weekStart, weekEnd)
+  .byDate('created', daysArr);
+
+const datasets = noteByDay
+  .map((note, i) => {
+    if (!note) return null;
+    const data = fields.map(f => kb.number(note[f.key]));
+    if (!data.some(v => v > 0)) return null;
+    return {
+      label: `${dayNames[i]} ${daysArr[i].toFormat('dd/MM')}`,
+      data,
+      color: dayColors[i],
+    };
+  })
+  .filter(Boolean);
+
+if (datasets.length === 0) {
+  kb.paragraph(emptyMessage);
+  return;
+}
+
+await kb.ui.chart('radar', {
+  labels: fields.map(f => f.label),
+  datasets,
+  max: 5,
+  stepSize: 1,
+});
+
+kb.header(3, header);
+
+// Average only over days that have at least one non-zero field — consistent
+// with monthly/quarterly/yearly charts (zero-day entries would otherwise
+// dilute the weekly average).
+const notesWithData = noteByDay.filter(n => n && fields.some(f => kb.number(n[f.key]) > 0));
+const count = notesWithData.length || 1;
+const averages = fields.map(f => {
+  const sum = notesWithData.reduce((acc, n) => acc + kb.number(n[f.key]), 0);
+  return Math.round((sum / count) * 10) / 10;
+});
+
+kb.table(
+  [headerRow, "Avg", "Visual"],
+  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
+);
+
+```
+
+---
+
 ## `__system/queryjs/meeting-list.js`
 
 ```javascript
@@ -15,12 +242,14 @@ if (!dataAtual) {
 }
 
 const inlinks = current.file.inlinks;
-const linkNames = inlinks.map(l => l.path.split("/").pop().replace(".md", ""));
+const linkSet = new Set(
+	inlinks.map(l => l.path.split("/").pop().replace(".md", ""))
+);
 
 const resultado = kb.pages()
-	.where(p => linkNames.some(name => name === p.file.name || p.file.path.includes(name)))
 	.whereTag('type/meeting')
 	.whereDate('created', dataAtual, dataAtual)
+	.where(p => linkSet.has(p.file.basename))
 	.sort(p => {
 		const dt = kb.tryDate(p.created);
 		return dt ? dt.ts : 0;
@@ -51,87 +280,37 @@ if (resultado.length === 0) {
 ## `__system/queryjs/monthly-practices-chart.js`
 
 ```javascript
-// Monthly Practices Chart - Radar chart with weekly practices for the month
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const monthDate = kb.tryDate(current.created);
-if (!monthDate) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'practice_exercise', label: 'Exercise' },
-  { key: 'practice_eating', label: 'Eating' },
-  { key: 'practice_sleep', label: 'Sleep' },
-  { key: 'practice_journaling', label: 'Journaling' },
-  { key: 'practice_inputs', label: 'Inputs' },
-  { key: 'practice_focus', label: 'Focus' },
-  { key: 'practice_presence', label: 'Presence' },
-  { key: 'practice_relationships', label: 'Relationships' },
-  { key: 'practice_projects', label: 'Projects' },
-  { key: 'practice_outdoors', label: 'Outdoors' },
-];
-
-const monthStart = monthDate.startOf('month');
-const monthEnd = monthDate.endOf('month');
-
-const weekColors = [
-  'rgba(66,153,225,1)',   // W1
-  'rgba(72,187,120,1)',   // W2
-  'rgba(237,137,54,1)',   // W3
-  'rgba(139,108,239,1)',  // W4
-  'rgba(237,100,166,1)',  // W5
-];
-
-// Find weekly notes in this month
-const weeklyNotes = kb.pages('#type/journal/weekly')
-  .whereDate('created', monthStart, monthEnd);
-
-const sorted = weeklyNotes.sort(p => p.created, 'asc').array();
-
-// Build radar datasets — one line per week that has data
-const datasets = sorted
-  .map((nota, i) => {
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    const weekDate = kb.tryDate(nota.created);
-    const label = weekDate ? `W${weekDate.weekNumber} (${weekDate.toFormat('dd/MM')})` : `Week ${i + 1}`;
-    return { label, data, color: weekColors[i % weekColors.length] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No practices data found for this month.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+// Monthly Practices Chart — weekly practices for the month
+await kb.view('_system/queryjs/_shared-period-radar', {
+  fields: [
+    { key: 'practice_exercise', label: 'Exercise' },
+    { key: 'practice_eating', label: 'Eating' },
+    { key: 'practice_sleep', label: 'Sleep' },
+    { key: 'practice_journaling', label: 'Journaling' },
+    { key: 'practice_inputs', label: 'Inputs' },
+    { key: 'practice_focus', label: 'Focus' },
+    { key: 'practice_presence', label: 'Presence' },
+    { key: 'practice_relationships', label: 'Relationships' },
+    { key: 'practice_projects', label: 'Projects' },
+    { key: 'practice_outdoors', label: 'Outdoors' },
+  ],
+  tag: 'type/journal/weekly',
+  periodType: 'month',
+  colors: [
+    'rgba(66,153,225,1)',   // W1
+    'rgba(72,187,120,1)',   // W2
+    'rgba(237,137,54,1)',   // W3
+    'rgba(139,108,239,1)',  // W4
+    'rgba(237,100,166,1)',  // W5
+  ],
+  header: 'Monthly Averages',
+  headerRow: 'Practice',
+  emptyMessage: "*No practices data found for this month.*",
+  labelFn: (note, i) => {
+    const d = kb.tryDate(note.created);
+    return d ? `W${d.weekNumber} (${d.toFormat('dd/MM')})` : `Week ${i + 1}`;
+  },
 });
-
-// Monthly averages table
-kb.header(3, 'Monthly Averages');
-
-const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
-const count = notesWithData.length || 1;
-
-const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
-  return Math.round((sum / count) * 10) / 10;
-});
-
-kb.table(
-  ["Practice", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -140,85 +319,35 @@ kb.table(
 ## `__system/queryjs/monthly-satisfaction-chart.js`
 
 ```javascript
-// Monthly Satisfaction Chart - Radar chart with weekly life satisfaction for the month
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const monthDate = kb.tryDate(current.created);
-if (!monthDate) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'satisfaction_health', label: 'Health' },
-  { key: 'satisfaction_finances', label: 'Finances' },
-  { key: 'satisfaction_work', label: 'Work' },
-  { key: 'satisfaction_growth', label: 'Growth' },
-  { key: 'satisfaction_partner', label: 'Partner' },
-  { key: 'satisfaction_social', label: 'Social' },
-  { key: 'satisfaction_fun', label: 'Fun' },
-  { key: 'satisfaction_purpose', label: 'Purpose' },
-];
-
-const monthStart = monthDate.startOf('month');
-const monthEnd = monthDate.endOf('month');
-
-const weekColors = [
-  'rgba(66,153,225,1)',   // W1
-  'rgba(72,187,120,1)',   // W2
-  'rgba(237,137,54,1)',   // W3
-  'rgba(139,108,239,1)',  // W4
-  'rgba(237,100,166,1)',  // W5
-];
-
-// Find weekly notes in this month
-const weeklyNotes = kb.pages('#type/journal/weekly')
-  .whereDate('created', monthStart, monthEnd);
-
-const sorted = weeklyNotes.sort(p => p.created, 'asc').array();
-
-// Build radar datasets — one line per week that has data
-const datasets = sorted
-  .map((nota, i) => {
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    const weekDate = kb.tryDate(nota.created);
-    const label = weekDate ? `W${weekDate.weekNumber} (${weekDate.toFormat('dd/MM')})` : `Week ${i + 1}`;
-    return { label, data, color: weekColors[i % weekColors.length] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No satisfaction data found for this month.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+// Monthly Satisfaction Chart — weekly life satisfaction for the month
+await kb.view('_system/queryjs/_shared-period-radar', {
+  fields: [
+    { key: 'satisfaction_health', label: 'Health' },
+    { key: 'satisfaction_finances', label: 'Finances' },
+    { key: 'satisfaction_work', label: 'Work' },
+    { key: 'satisfaction_growth', label: 'Growth' },
+    { key: 'satisfaction_partner', label: 'Partner' },
+    { key: 'satisfaction_social', label: 'Social' },
+    { key: 'satisfaction_fun', label: 'Fun' },
+    { key: 'satisfaction_purpose', label: 'Purpose' },
+  ],
+  tag: 'type/journal/weekly',
+  periodType: 'month',
+  colors: [
+    'rgba(66,153,225,1)',   // W1
+    'rgba(72,187,120,1)',   // W2
+    'rgba(237,137,54,1)',   // W3
+    'rgba(139,108,239,1)',  // W4
+    'rgba(237,100,166,1)',  // W5
+  ],
+  header: 'Monthly Averages',
+  headerRow: 'Area',
+  emptyMessage: "*No satisfaction data found for this month.*",
+  labelFn: (note, i) => {
+    const d = kb.tryDate(note.created);
+    return d ? `W${d.weekNumber} (${d.toFormat('dd/MM')})` : `Week ${i + 1}`;
+  },
 });
-
-// Monthly averages table
-kb.header(3, 'Monthly Averages');
-
-const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
-const count = notesWithData.length || 1;
-
-const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
-  return Math.round((sum / count) * 10) / 10;
-});
-
-kb.table(
-  ["Area", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -269,26 +398,9 @@ if (readme) {
 
 ```javascript
 // Open Tasks — incomplete tasks from #to-list pages, grouped by file
-const pages = kb.pages("#to-list")
-	.where(p => p.file.tasks.some(t => !t.completed && t.text.trim() !== ""))
-	.sort(p => p.file.ctime, "asc");
-
-if (pages.length === 0) {
-	kb.paragraph("No open tasks found.");
-} else {
-	for (const p of pages) {
-		const cdate = kb.date(p.file.ctime).toFormat("dd/MM");
-		const mdate = kb.date(p.file.mtime).toFormat("dd/MM/yyyy HH:mm");
-		kb.header(4, p.file.link);
-		kb.span(`(${cdate} → ${mdate})`, {
-			cls: "cm-lp-dvjs-subtitle",
-			attr: { style: "font-size: 11px; opacity: 0.6; margin-bottom: 6px; display: block;" }
-		});
-		kb.taskList(
-			p.file.tasks.filter(t => !t.completed && t.text.trim() !== "")
-		);
-	}
-}
+await kb.view('_system/queryjs/_shared-open-tasks', {
+  emptyMessage: "No open tasks found.",
+});
 
 ```
 
@@ -366,85 +478,35 @@ if (projects.length === 0) {
 ## `__system/queryjs/quarterly-practices-chart.js`
 
 ```javascript
-// Quarterly Practices Chart - Radar chart with monthly practices for the quarter
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const quarterDate = kb.tryDate(current.created);
-if (!quarterDate) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'practice_exercise', label: 'Exercise' },
-  { key: 'practice_eating', label: 'Eating' },
-  { key: 'practice_sleep', label: 'Sleep' },
-  { key: 'practice_journaling', label: 'Journaling' },
-  { key: 'practice_inputs', label: 'Inputs' },
-  { key: 'practice_focus', label: 'Focus' },
-  { key: 'practice_presence', label: 'Presence' },
-  { key: 'practice_relationships', label: 'Relationships' },
-  { key: 'practice_projects', label: 'Projects' },
-  { key: 'practice_outdoors', label: 'Outdoors' },
-];
-
-const quarterStart = quarterDate.startOf('quarter');
-const quarterEnd = quarterDate.endOf('quarter');
-
-const monthColors = [
-  'rgba(66,153,225,1)',   // Month 1
-  'rgba(72,187,120,1)',   // Month 2
-  'rgba(237,137,54,1)',   // Month 3
-];
-
-// Find monthly notes in this quarter
-const monthlyNotes = kb.pages('#type/journal/monthly')
-  .whereDate('created', quarterStart, quarterEnd);
-
-const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
-
-// Build radar datasets — one line per month that has data
-const datasets = sorted
-  .map((nota, i) => {
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    const monthDate = kb.tryDate(nota.created);
-    const label = monthDate ? monthDate.toFormat('MMMM') : `Month ${i + 1}`;
-    return { label, data, color: monthColors[i % monthColors.length] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No practices data found for this quarter.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+// Quarterly Practices Chart — monthly practices for the quarter
+await kb.view('_system/queryjs/_shared-period-radar', {
+  fields: [
+    { key: 'practice_exercise', label: 'Exercise' },
+    { key: 'practice_eating', label: 'Eating' },
+    { key: 'practice_sleep', label: 'Sleep' },
+    { key: 'practice_journaling', label: 'Journaling' },
+    { key: 'practice_inputs', label: 'Inputs' },
+    { key: 'practice_focus', label: 'Focus' },
+    { key: 'practice_presence', label: 'Presence' },
+    { key: 'practice_relationships', label: 'Relationships' },
+    { key: 'practice_projects', label: 'Projects' },
+    { key: 'practice_outdoors', label: 'Outdoors' },
+  ],
+  tag: 'type/journal/monthly',
+  periodType: 'quarter',
+  colors: [
+    'rgba(66,153,225,1)',   // M1
+    'rgba(72,187,120,1)',   // M2
+    'rgba(237,137,54,1)',   // M3
+  ],
+  header: 'Quarterly Averages',
+  headerRow: 'Practice',
+  emptyMessage: "*No practices data found for this quarter.*",
+  labelFn: (note, i) => {
+    const d = kb.tryDate(note.created);
+    return d ? d.toFormat('MMMM') : `Month ${i + 1}`;
+  },
 });
-
-// Quarterly averages table
-kb.header(3, 'Quarterly Averages');
-
-const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
-const count = notesWithData.length || 1;
-
-const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
-  return Math.round((sum / count) * 10) / 10;
-});
-
-kb.table(
-  ["Practice", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -453,83 +515,33 @@ kb.table(
 ## `__system/queryjs/quarterly-satisfaction-chart.js`
 
 ```javascript
-// Quarterly Satisfaction Chart - Radar chart with monthly life satisfaction for the quarter
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const quarterDate = kb.tryDate(current.created);
-if (!quarterDate) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'satisfaction_health', label: 'Health' },
-  { key: 'satisfaction_finances', label: 'Finances' },
-  { key: 'satisfaction_work', label: 'Work' },
-  { key: 'satisfaction_growth', label: 'Growth' },
-  { key: 'satisfaction_partner', label: 'Partner' },
-  { key: 'satisfaction_social', label: 'Social' },
-  { key: 'satisfaction_fun', label: 'Fun' },
-  { key: 'satisfaction_purpose', label: 'Purpose' },
-];
-
-const quarterStart = quarterDate.startOf('quarter');
-const quarterEnd = quarterDate.endOf('quarter');
-
-const monthColors = [
-  'rgba(66,153,225,1)',   // Month 1
-  'rgba(72,187,120,1)',   // Month 2
-  'rgba(237,137,54,1)',   // Month 3
-];
-
-// Find monthly notes in this quarter
-const monthlyNotes = kb.pages('#type/journal/monthly')
-  .whereDate('created', quarterStart, quarterEnd);
-
-const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
-
-// Build radar datasets — one line per month that has data
-const datasets = sorted
-  .map((nota, i) => {
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    const monthDate = kb.tryDate(nota.created);
-    const label = monthDate ? monthDate.toFormat('MMMM') : `Month ${i + 1}`;
-    return { label, data, color: monthColors[i % monthColors.length] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No satisfaction data found for this quarter.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+// Quarterly Satisfaction Chart — monthly life satisfaction for the quarter
+await kb.view('_system/queryjs/_shared-period-radar', {
+  fields: [
+    { key: 'satisfaction_health', label: 'Health' },
+    { key: 'satisfaction_finances', label: 'Finances' },
+    { key: 'satisfaction_work', label: 'Work' },
+    { key: 'satisfaction_growth', label: 'Growth' },
+    { key: 'satisfaction_partner', label: 'Partner' },
+    { key: 'satisfaction_social', label: 'Social' },
+    { key: 'satisfaction_fun', label: 'Fun' },
+    { key: 'satisfaction_purpose', label: 'Purpose' },
+  ],
+  tag: 'type/journal/monthly',
+  periodType: 'quarter',
+  colors: [
+    'rgba(66,153,225,1)',   // M1
+    'rgba(72,187,120,1)',   // M2
+    'rgba(237,137,54,1)',   // M3
+  ],
+  header: 'Quarterly Averages',
+  headerRow: 'Area',
+  emptyMessage: "*No satisfaction data found for this quarter.*",
+  labelFn: (note, i) => {
+    const d = kb.tryDate(note.created);
+    return d ? d.toFormat('MMMM') : `Month ${i + 1}`;
+  },
 });
-
-// Quarterly averages table
-kb.header(3, 'Quarterly Averages');
-
-const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
-const count = notesWithData.length || 1;
-
-const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
-  return Math.round((sum / count) * 10) / 10;
-});
-
-kb.table(
-  ["Area", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -576,27 +588,10 @@ if (recent.length === 0) {
 // Recent Open Tasks — incomplete tasks from #to-list pages created in the last 7 days
 const sevenDaysAgo = kb.date().minus({ days: 7 }).ts;
 
-const pages = kb.pages("#to-list")
-	.where(p => p.file.ctime >= sevenDaysAgo)
-	.where(p => p.file.tasks.some(t => !t.completed && t.text.trim() !== ""))
-	.sort(p => p.file.ctime, "asc");
-
-if (pages.length === 0) {
-	kb.paragraph("No open tasks from the last 7 days.");
-} else {
-	for (const p of pages) {
-		const cdate = kb.date(p.file.ctime).toFormat("dd/MM");
-		const mdate = kb.date(p.file.mtime).toFormat("dd/MM/yyyy HH:mm");
-		kb.header(4, p.file.link);
-		kb.span(`(${cdate} → ${mdate})`, {
-			cls: "cm-lp-dvjs-subtitle",
-			attr: { style: "font-size: 11px; opacity: 0.6; margin-bottom: 6px; display: block;" }
-		});
-		kb.taskList(
-			p.file.tasks.filter(t => !t.completed && t.text.trim() !== "")
-		);
-	}
-}
+await kb.view('_system/queryjs/_shared-open-tasks', {
+  extraFilter: p => p.file.ctime >= sevenDaysAgo,
+  emptyMessage: "No open tasks from the last 7 days.",
+});
 
 ```
 
@@ -718,81 +713,18 @@ if (tagCounts.size === 0) {
 ## `__system/queryjs/weekly-habits-chart.js`
 
 ```javascript
-// Weekly Habits Chart - Radar chart with daily Body & Mind habits for the week
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const weekStart = kb.tryDate(current.created);
-if (!weekStart) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'life_track_health_water', label: 'Water' },
-  { key: 'life_track_health_meditation', label: 'Meditation' },
-  { key: 'life_track_health_exercices', label: 'Exercise' },
-  { key: 'life_track_agenda_review', label: 'Agenda Review' },
-];
-
-const weekEnd = weekStart.plus({ days: 6 });
-const days = kb.getDaysInRange(weekStart, weekEnd);
-const daysArr = days.array();
-
-const dayColors = [
-  'rgba(66,153,225,1)',   // Mon
-  'rgba(72,187,120,1)',   // Tue
-  'rgba(237,137,54,1)',   // Wed
-  'rgba(139,108,239,1)',  // Thu
-  'rgba(237,100,166,1)',  // Fri
-  'rgba(56,178,172,1)',   // Sat
-  'rgba(245,196,66,1)',   // Sun
-];
-const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-// Find daily notes in this week and map each day to its note (or null)
-const dailyNotes = kb.pages('#type/journal/daily')
-  .whereDate('created', weekStart, weekEnd);
-
-const noteByDay = dailyNotes.byDate('created', daysArr);
-
-// Build radar datasets — one line per day that has data
-const datasets = noteByDay
-  .map((nota, i) => {
-    if (!nota) return null;
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    return { label: `${dayNames[i]} ${daysArr[i].toFormat('dd/MM')}`, data, color: dayColors[i] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No habits data found for this week.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+// Weekly Habits Chart — daily Body & Mind habits (radar + averages)
+await kb.view('_system/queryjs/_shared-weekly-radar', {
+  fields: [
+    { key: 'life_track_health_water', label: 'Water' },
+    { key: 'life_track_health_meditation', label: 'Meditation' },
+    { key: 'life_track_health_exercices', label: 'Exercise' },
+    { key: 'life_track_agenda_review', label: 'Agenda Review' },
+  ],
+  header: 'Weekly Averages',
+  headerRow: 'Habit',
+  emptyMessage: "*No habits data found for this week.*",
 });
-
-// Weekly averages table
-kb.header(3, 'Weekly Averages');
-
-const averages = fields.map(f => {
-  const sum = noteByDay.reduce((acc, nota) => acc + kb.number(nota?.[f.key]), 0);
-  return Math.round((sum / daysArr.length) * 10) / 10;
-});
-
-kb.table(
-  ["Habit", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -845,83 +777,20 @@ if (resultado.length === 0) {
 ## `__system/queryjs/weekly-wellness-chart.js`
 
 ```javascript
-// Weekly Wellness Chart - Radar chart with daily wellness metrics for the week
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const weekStart = kb.tryDate(current.created);
-if (!weekStart) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'life_track_sleep_quality', label: 'Sleep' },
-  { key: 'life_track_energy', label: 'Energy' },
-  { key: 'life_track_mood', label: 'Mood' },
-  { key: 'life_track_health_water', label: 'Water' },
-  { key: 'life_track_health_meditation', label: 'Meditation' },
-  { key: 'life_track_health_exercices', label: 'Exercise' },
-];
-
-const weekEnd = weekStart.plus({ days: 6 });
-const days = kb.getDaysInRange(weekStart, weekEnd);
-const daysArr = days.array();
-
-const dayColors = [
-  'rgba(66,153,225,1)',   // Mon
-  'rgba(72,187,120,1)',   // Tue
-  'rgba(237,137,54,1)',   // Wed
-  'rgba(139,108,239,1)',  // Thu
-  'rgba(237,100,166,1)',  // Fri
-  'rgba(56,178,172,1)',   // Sat
-  'rgba(245,196,66,1)',   // Sun
-];
-const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-// Find daily notes in this week and map each day to its note (or null)
-const dailyNotes = kb.pages('#type/journal/daily')
-  .whereDate('created', weekStart, weekEnd);
-
-const noteByDay = dailyNotes.byDate('created', daysArr);
-
-// Build radar datasets — one line per day that has data
-const datasets = noteByDay
-  .map((nota, i) => {
-    if (!nota) return null;
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    return { label: `${dayNames[i]} ${daysArr[i].toFormat('dd/MM')}`, data, color: dayColors[i] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No tracking data found for this week.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+// Weekly Wellness Chart — daily wellness metrics (radar + averages)
+await kb.view('_system/queryjs/_shared-weekly-radar', {
+  fields: [
+    { key: 'life_track_sleep_quality', label: 'Sleep' },
+    { key: 'life_track_energy', label: 'Energy' },
+    { key: 'life_track_mood', label: 'Mood' },
+    { key: 'life_track_health_water', label: 'Water' },
+    { key: 'life_track_health_meditation', label: 'Meditation' },
+    { key: 'life_track_health_exercices', label: 'Exercise' },
+  ],
+  header: 'Weekly Averages',
+  headerRow: 'Metric',
+  emptyMessage: "*No tracking data found for this week.*",
 });
-
-// Weekly averages table
-kb.header(3, 'Weekly Averages');
-
-const averages = fields.map(f => {
-  const sum = noteByDay.reduce((acc, nota) => acc + kb.number(nota?.[f.key]), 0);
-  return Math.round((sum / daysArr.length) * 10) / 10;
-});
-
-kb.table(
-  ["Metric", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -931,10 +800,14 @@ kb.table(
 
 ```javascript
 // Yearly Exercise Heatmap — red palette, emoji on high-intensity days
-const dailies = kb.pages('#type/journal/daily');
+const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const year = ref.year;
+
+const dailies = kb.pages('#type/journal/daily')
+  .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
-  kb.paragraph("*No daily notes found.*");
+  kb.paragraph(`*No daily notes found for ${year}.*`);
   return;
 }
 
@@ -950,7 +823,7 @@ kb.ui.heatmapCalendar(
     };
   }).array(),
   {
-    year: 2026,
+    year,
     colors: {
       red: ['#ff9e82', '#ff7b55', '#ff4d1a', '#e73400', '#bd2a00'],
     },
@@ -967,10 +840,14 @@ kb.ui.heatmapCalendar(
 
 ```javascript
 // Yearly Exercise — Vertical calendar with emoji on intense workout days
-const dailies = kb.pages('#type/journal/daily');
+const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const year = ref.year;
+
+const dailies = kb.pages('#type/journal/daily')
+  .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
-  kb.paragraph("*No daily notes found.*");
+  kb.paragraph(`*No daily notes found for ${year}.*`);
   return;
 }
 
@@ -986,7 +863,7 @@ kb.ui.yearlyCalendar(
     };
   }).array(),
   {
-    year: 2026,
+    year,
     colors: {
       red: ['#ff9e82', '#ff7b55', '#ff4d1a', '#e73400', '#bd2a00'],
     },
@@ -1002,94 +879,44 @@ kb.ui.yearlyCalendar(
 ## `__system/queryjs/yearly-practices-by-month.js`
 
 ```javascript
-// Yearly Practices by Month - Radar chart with monthly practices for the year
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const yearDate = kb.tryDate(current.created);
-if (!yearDate) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'practice_exercise', label: 'Exercise' },
-  { key: 'practice_eating', label: 'Eating' },
-  { key: 'practice_sleep', label: 'Sleep' },
-  { key: 'practice_journaling', label: 'Journaling' },
-  { key: 'practice_inputs', label: 'Inputs' },
-  { key: 'practice_focus', label: 'Focus' },
-  { key: 'practice_presence', label: 'Presence' },
-  { key: 'practice_relationships', label: 'Relationships' },
-  { key: 'practice_projects', label: 'Projects' },
-  { key: 'practice_outdoors', label: 'Outdoors' },
-];
-
-const yearStart = yearDate.startOf('year');
-const yearEnd = yearDate.endOf('year');
-
-const monthColors = [
-  'rgba(66,153,225,1)',    // Jan
-  'rgba(72,187,120,1)',    // Feb
-  'rgba(237,137,54,1)',    // Mar
-  'rgba(139,108,239,1)',   // Apr
-  'rgba(237,100,166,1)',   // May
-  'rgba(56,178,172,1)',    // Jun
-  'rgba(245,196,66,1)',    // Jul
-  'rgba(160,95,210,1)',    // Aug
-  'rgba(236,72,153,1)',    // Sep
-  'rgba(99,179,237,1)',    // Oct
-  'rgba(154,205,50,1)',    // Nov
-  'rgba(255,140,105,1)',   // Dec
-];
-
-// Find monthly notes in this year
-const monthlyNotes = kb.pages('#type/journal/monthly')
-  .whereDate('created', yearStart, yearEnd);
-
-const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
-
-// Build radar datasets — one line per month that has data
-const datasets = sorted
-  .map((nota, i) => {
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    const mDate = kb.tryDate(nota.created);
-    const label = mDate ? mDate.toFormat('MMM') : `Month ${i + 1}`;
-    return { label, data, color: monthColors[i % monthColors.length] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No practices data found for this year.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+// Yearly Practices by Month — monthly practices for the year
+await kb.view('_system/queryjs/_shared-period-radar', {
+  fields: [
+    { key: 'practice_exercise', label: 'Exercise' },
+    { key: 'practice_eating', label: 'Eating' },
+    { key: 'practice_sleep', label: 'Sleep' },
+    { key: 'practice_journaling', label: 'Journaling' },
+    { key: 'practice_inputs', label: 'Inputs' },
+    { key: 'practice_focus', label: 'Focus' },
+    { key: 'practice_presence', label: 'Presence' },
+    { key: 'practice_relationships', label: 'Relationships' },
+    { key: 'practice_projects', label: 'Projects' },
+    { key: 'practice_outdoors', label: 'Outdoors' },
+  ],
+  tag: 'type/journal/monthly',
+  periodType: 'year',
+  colors: [
+    'rgba(66,153,225,1)',    // Jan
+    'rgba(72,187,120,1)',    // Feb
+    'rgba(237,137,54,1)',    // Mar
+    'rgba(139,108,239,1)',   // Apr
+    'rgba(237,100,166,1)',   // May
+    'rgba(56,178,172,1)',    // Jun
+    'rgba(245,196,66,1)',    // Jul
+    'rgba(160,95,210,1)',    // Aug
+    'rgba(236,72,153,1)',    // Sep
+    'rgba(99,179,237,1)',    // Oct
+    'rgba(154,205,50,1)',    // Nov
+    'rgba(255,140,105,1)',   // Dec
+  ],
+  header: 'Yearly Averages (Monthly)',
+  headerRow: 'Practice',
+  emptyMessage: "*No practices data found for this year.*",
+  labelFn: (note, i) => {
+    const d = kb.tryDate(note.created);
+    return d ? d.toFormat('MMM') : `Month ${i + 1}`;
+  },
 });
-
-// Yearly averages table
-kb.header(3, 'Yearly Averages (Monthly)');
-
-const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
-const count = notesWithData.length || 1;
-
-const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
-  return Math.round((sum / count) * 10) / 10;
-});
-
-kb.table(
-  ["Practice", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -1098,87 +925,38 @@ kb.table(
 ## `__system/queryjs/yearly-practices-by-quarter.js`
 
 ```javascript
-// Yearly Practices by Quarter - Radar chart with quarterly practices for the year
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const yearDate = kb.tryDate(current.created);
-if (!yearDate) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'practice_exercise', label: 'Exercise' },
-  { key: 'practice_eating', label: 'Eating' },
-  { key: 'practice_sleep', label: 'Sleep' },
-  { key: 'practice_journaling', label: 'Journaling' },
-  { key: 'practice_inputs', label: 'Inputs' },
-  { key: 'practice_focus', label: 'Focus' },
-  { key: 'practice_presence', label: 'Presence' },
-  { key: 'practice_relationships', label: 'Relationships' },
-  { key: 'practice_projects', label: 'Projects' },
-  { key: 'practice_outdoors', label: 'Outdoors' },
-];
-
-const yearStart = yearDate.startOf('year');
-const yearEnd = yearDate.endOf('year');
-
-const quarterColors = [
-  'rgba(66,153,225,1)',   // Q1
-  'rgba(72,187,120,1)',   // Q2
-  'rgba(237,137,54,1)',   // Q3
-  'rgba(139,108,239,1)',  // Q4
-];
+// Yearly Practices by Quarter — quarterly practices for the year
 const quarterNames = ['Q1', 'Q2', 'Q3', 'Q4'];
 
-// Find quarterly notes in this year
-const quarterlyNotes = kb.pages('#type/journal/quarterly')
-  .whereDate('created', yearStart, yearEnd);
-
-const sorted = quarterlyNotes.sort(p => p.created, 'asc').array();
-
-// Build radar datasets — one line per quarter that has data
-const datasets = sorted
-  .map((nota, i) => {
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    const qDate = kb.tryDate(nota.created);
-    const label = qDate ? `${quarterNames[qDate.quarter - 1]} ${qDate.year}` : `Q${i + 1}`;
-    return { label, data, color: quarterColors[i % quarterColors.length] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No practices data found for this year.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+await kb.view('_system/queryjs/_shared-period-radar', {
+  fields: [
+    { key: 'practice_exercise', label: 'Exercise' },
+    { key: 'practice_eating', label: 'Eating' },
+    { key: 'practice_sleep', label: 'Sleep' },
+    { key: 'practice_journaling', label: 'Journaling' },
+    { key: 'practice_inputs', label: 'Inputs' },
+    { key: 'practice_focus', label: 'Focus' },
+    { key: 'practice_presence', label: 'Presence' },
+    { key: 'practice_relationships', label: 'Relationships' },
+    { key: 'practice_projects', label: 'Projects' },
+    { key: 'practice_outdoors', label: 'Outdoors' },
+  ],
+  tag: 'type/journal/quarterly',
+  periodType: 'year',
+  colors: [
+    'rgba(66,153,225,1)',   // Q1
+    'rgba(72,187,120,1)',   // Q2
+    'rgba(237,137,54,1)',   // Q3
+    'rgba(139,108,239,1)',  // Q4
+  ],
+  header: 'Yearly Averages',
+  headerRow: 'Practice',
+  emptyMessage: "*No practices data found for this year.*",
+  labelFn: (note, i) => {
+    const d = kb.tryDate(note.created);
+    return d ? `${quarterNames[d.quarter - 1]} ${d.year}` : `Q${i + 1}`;
+  },
 });
-
-// Yearly averages table
-kb.header(3, 'Yearly Averages');
-
-const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
-const count = notesWithData.length || 1;
-
-const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
-  return Math.round((sum / count) * 10) / 10;
-});
-
-kb.table(
-  ["Practice", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -1187,92 +965,42 @@ kb.table(
 ## `__system/queryjs/yearly-satisfaction-by-month.js`
 
 ```javascript
-// Yearly Satisfaction by Month - Radar chart with monthly life satisfaction for the year
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const yearDate = kb.tryDate(current.created);
-if (!yearDate) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'satisfaction_health', label: 'Health' },
-  { key: 'satisfaction_finances', label: 'Finances' },
-  { key: 'satisfaction_work', label: 'Work' },
-  { key: 'satisfaction_growth', label: 'Growth' },
-  { key: 'satisfaction_partner', label: 'Partner' },
-  { key: 'satisfaction_social', label: 'Social' },
-  { key: 'satisfaction_fun', label: 'Fun' },
-  { key: 'satisfaction_purpose', label: 'Purpose' },
-];
-
-const yearStart = yearDate.startOf('year');
-const yearEnd = yearDate.endOf('year');
-
-const monthColors = [
-  'rgba(66,153,225,1)',    // Jan
-  'rgba(72,187,120,1)',    // Feb
-  'rgba(237,137,54,1)',    // Mar
-  'rgba(139,108,239,1)',   // Apr
-  'rgba(237,100,166,1)',   // May
-  'rgba(56,178,172,1)',    // Jun
-  'rgba(245,196,66,1)',    // Jul
-  'rgba(160,95,210,1)',    // Aug
-  'rgba(236,72,153,1)',    // Sep
-  'rgba(99,179,237,1)',    // Oct
-  'rgba(154,205,50,1)',    // Nov
-  'rgba(255,140,105,1)',   // Dec
-];
-
-// Find monthly notes in this year
-const monthlyNotes = kb.pages('#type/journal/monthly')
-  .whereDate('created', yearStart, yearEnd);
-
-const sorted = monthlyNotes.sort(p => p.created, 'asc').array();
-
-// Build radar datasets — one line per month that has data
-const datasets = sorted
-  .map((nota, i) => {
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    const mDate = kb.tryDate(nota.created);
-    const label = mDate ? mDate.toFormat('MMM') : `Month ${i + 1}`;
-    return { label, data, color: monthColors[i % monthColors.length] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No satisfaction data found for this year.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+// Yearly Satisfaction by Month — monthly life satisfaction for the year
+await kb.view('_system/queryjs/_shared-period-radar', {
+  fields: [
+    { key: 'satisfaction_health', label: 'Health' },
+    { key: 'satisfaction_finances', label: 'Finances' },
+    { key: 'satisfaction_work', label: 'Work' },
+    { key: 'satisfaction_growth', label: 'Growth' },
+    { key: 'satisfaction_partner', label: 'Partner' },
+    { key: 'satisfaction_social', label: 'Social' },
+    { key: 'satisfaction_fun', label: 'Fun' },
+    { key: 'satisfaction_purpose', label: 'Purpose' },
+  ],
+  tag: 'type/journal/monthly',
+  periodType: 'year',
+  colors: [
+    'rgba(66,153,225,1)',    // Jan
+    'rgba(72,187,120,1)',    // Feb
+    'rgba(237,137,54,1)',    // Mar
+    'rgba(139,108,239,1)',   // Apr
+    'rgba(237,100,166,1)',   // May
+    'rgba(56,178,172,1)',    // Jun
+    'rgba(245,196,66,1)',    // Jul
+    'rgba(160,95,210,1)',    // Aug
+    'rgba(236,72,153,1)',    // Sep
+    'rgba(99,179,237,1)',    // Oct
+    'rgba(154,205,50,1)',    // Nov
+    'rgba(255,140,105,1)',   // Dec
+  ],
+  header: 'Yearly Averages (Monthly)',
+  headerRow: 'Area',
+  emptyMessage: "*No satisfaction data found for this year.*",
+  labelFn: (note, i) => {
+    const d = kb.tryDate(note.created);
+    return d ? d.toFormat('MMM') : `Month ${i + 1}`;
+  },
 });
-
-// Yearly averages table
-kb.header(3, 'Yearly Averages (Monthly)');
-
-const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
-const count = notesWithData.length || 1;
-
-const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
-  return Math.round((sum / count) * 10) / 10;
-});
-
-kb.table(
-  ["Area", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -1281,85 +1009,36 @@ kb.table(
 ## `__system/queryjs/yearly-satisfaction-by-quarter.js`
 
 ```javascript
-// Yearly Satisfaction by Quarter - Radar chart with quarterly life satisfaction for the year
-const current = kb.current();
-if (!current || !current.created) {
-  kb.paragraph("*No created date found on this note.*");
-  return;
-}
-
-const yearDate = kb.tryDate(current.created);
-if (!yearDate) {
-  kb.paragraph("*Invalid created date.*");
-  return;
-}
-
-const fields = [
-  { key: 'satisfaction_health', label: 'Health' },
-  { key: 'satisfaction_finances', label: 'Finances' },
-  { key: 'satisfaction_work', label: 'Work' },
-  { key: 'satisfaction_growth', label: 'Growth' },
-  { key: 'satisfaction_partner', label: 'Partner' },
-  { key: 'satisfaction_social', label: 'Social' },
-  { key: 'satisfaction_fun', label: 'Fun' },
-  { key: 'satisfaction_purpose', label: 'Purpose' },
-];
-
-const yearStart = yearDate.startOf('year');
-const yearEnd = yearDate.endOf('year');
-
-const quarterColors = [
-  'rgba(66,153,225,1)',   // Q1
-  'rgba(72,187,120,1)',   // Q2
-  'rgba(237,137,54,1)',   // Q3
-  'rgba(139,108,239,1)',  // Q4
-];
+// Yearly Satisfaction by Quarter — quarterly life satisfaction for the year
 const quarterNames = ['Q1', 'Q2', 'Q3', 'Q4'];
 
-// Find quarterly notes in this year
-const quarterlyNotes = kb.pages('#type/journal/quarterly')
-  .whereDate('created', yearStart, yearEnd);
-
-const sorted = quarterlyNotes.sort(p => p.created, 'asc').array();
-
-// Build radar datasets — one line per quarter that has data
-const datasets = sorted
-  .map((nota, i) => {
-    const data = fields.map(f => kb.number(nota[f.key]));
-    if (!data.some(v => v > 0)) return null;
-    const qDate = kb.tryDate(nota.created);
-    const label = qDate ? `${quarterNames[qDate.quarter - 1]} ${qDate.year}` : `Q${i + 1}`;
-    return { label, data, color: quarterColors[i % quarterColors.length] };
-  })
-  .filter(Boolean);
-
-if (datasets.length === 0) {
-  kb.paragraph("*No satisfaction data found for this year.*");
-  return;
-}
-
-await kb.ui.chart('radar', {
-  labels: fields.map(f => f.label),
-  datasets,
-  max: 5,
-  stepSize: 1,
+await kb.view('_system/queryjs/_shared-period-radar', {
+  fields: [
+    { key: 'satisfaction_health', label: 'Health' },
+    { key: 'satisfaction_finances', label: 'Finances' },
+    { key: 'satisfaction_work', label: 'Work' },
+    { key: 'satisfaction_growth', label: 'Growth' },
+    { key: 'satisfaction_partner', label: 'Partner' },
+    { key: 'satisfaction_social', label: 'Social' },
+    { key: 'satisfaction_fun', label: 'Fun' },
+    { key: 'satisfaction_purpose', label: 'Purpose' },
+  ],
+  tag: 'type/journal/quarterly',
+  periodType: 'year',
+  colors: [
+    'rgba(66,153,225,1)',   // Q1
+    'rgba(72,187,120,1)',   // Q2
+    'rgba(237,137,54,1)',   // Q3
+    'rgba(139,108,239,1)',  // Q4
+  ],
+  header: 'Yearly Averages',
+  headerRow: 'Area',
+  emptyMessage: "*No satisfaction data found for this year.*",
+  labelFn: (note, i) => {
+    const d = kb.tryDate(note.created);
+    return d ? `${quarterNames[d.quarter - 1]} ${d.year}` : `Q${i + 1}`;
+  },
 });
-
-// Yearly averages table
-kb.header(3, 'Yearly Averages');
-
-const notesWithData = sorted.filter(n => fields.some(f => kb.number(n[f.key]) > 0));
-const count = notesWithData.length || 1;
-
-const averages = fields.map(f => {
-  const sum = notesWithData.reduce((acc, nota) => acc + kb.number(nota[f.key]), 0);
-  return Math.round((sum / count) * 10) / 10;
-});
-
-kb.table(
-  ["Area", "Avg", "Visual"],
-  fields.map((f, i) => [f.label, averages[i].toFixed(1), kb.progressBar(averages[i], 5)])
-);
 
 ```
 
@@ -1369,10 +1048,14 @@ kb.table(
 
 ```javascript
 // Yearly Sleep Quality Heatmap — GitHub-style calendar colored by sleep_quality
-const dailies = kb.pages('#type/journal/daily');
+const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const year = ref.year;
+
+const dailies = kb.pages('#type/journal/daily')
+  .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
-  kb.paragraph("*No daily notes found.*");
+  kb.paragraph(`*No daily notes found for ${year}.*`);
   return;
 }
 
@@ -1385,7 +1068,7 @@ kb.ui.heatmapCalendar(
     };
   }).array(),
   {
-    year: 2026,
+    year,
     intensityScaleStart: 1,
     intensityScaleEnd: 5,
   }
@@ -1399,10 +1082,14 @@ kb.ui.heatmapCalendar(
 
 ```javascript
 // Yearly Sleep Quality — Vertical calendar (months as columns, days as rows)
-const dailies = kb.pages('#type/journal/daily');
+const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const year = ref.year;
+
+const dailies = kb.pages('#type/journal/daily')
+  .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
-  kb.paragraph("*No daily notes found.*");
+  kb.paragraph(`*No daily notes found for ${year}.*`);
   return;
 }
 
@@ -1415,7 +1102,7 @@ kb.ui.yearlyCalendar(
     };
   }).array(),
   {
-    year: 2026,
+    year,
     colors: {
       default: ['#dbeafe', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'],
     },
@@ -1432,10 +1119,14 @@ kb.ui.yearlyCalendar(
 
 ```javascript
 // Yearly Wellness Heatmap — average of all life_track metrics per day
-const dailies = kb.pages('#type/journal/daily');
+const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const year = ref.year;
+
+const dailies = kb.pages('#type/journal/daily')
+  .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
-  kb.paragraph("*No daily notes found.*");
+  kb.paragraph(`*No daily notes found for ${year}.*`);
   return;
 }
 
@@ -1460,7 +1151,7 @@ kb.ui.heatmapCalendar(
     };
   }).array(),
   {
-    year: 2026,
+    year,
     colors: {
       green: ['#c6e48b', '#7bc96f', '#49af5d', '#2e8840', '#196127'],
       yellow: ['#fff3bf', '#ffe066', '#ffd43b', '#fab005', '#e67700'],
