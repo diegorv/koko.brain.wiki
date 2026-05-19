@@ -71,5 +71,4 @@ Snapshots live in the SQLite database (`.kokobrain/kokobrain.db`), not alongside
 
 ## Next Steps
 
-- [Encryption & Security](Encryption-And-Security) — Protect sensitive notes with encryption
 - [Settings](Settings) — Full settings reference
