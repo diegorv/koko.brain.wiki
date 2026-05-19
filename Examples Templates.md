@@ -395,6 +395,7 @@ kb.view("_system/queryjs/quarterly-practices-chart")
 
 ```markdown
 ---
+title: <% title %>
 created: <% created %>
 year: <% year %>
 tags:
