@@ -1,0 +1,341 @@
+# Examples: Type Definitions Features
+
+Sample files for the **Type Definitions Features** feature.
+
+---
+
+## `README.md`
+
+```markdown
+# Type definitions examples
+
+Sample notes demonstrating types, relationships, lifecycle flags, and
+type definitions. Open these in Kokobrain to see the type sidebar,
+relationship backlinks, and lifecycle actions in action.
+
+## What's here
+
+| File | Demonstrates |
+|------|--------------|
+| **Type definitions** | |
+| `_types/Project.md` | Type definition with custom icon, color, order, and template |
+| `_types/Person.md` | Type definition with built-in fallback overrides |
+| `_types/Topic.md` | Type definition with list properties display |
+| **Typed notes** | |
+| `project-kokobrain.md` | Project note with `belongs_to` and `related_to` relationships |
+| `project-website-redesign.md` | Archived project showing lifecycle flags |
+| `person-alice.md` | Person note linked via `manager` relationship from projects |
+| `person-bob.md` | Person note in inbox (not organized) |
+| `topic-rust.md` | Topic note with favorites and multiple backlinks |
+| `topic-svelte.md` | Topic note referenced by projects |
+| `meeting-kickoff.md` | Untyped note with `belongs_to` relationship |
+
+## How types work
+
+1. Notes declare their type via `type: Project` (or `is_a: Project`) in frontmatter.
+2. Type definition notes (`type: Type`) customize how each type appears in the sidebar.
+3. The type sidebar groups notes by type and supports filtering by lifecycle state.
+
+## How relationships work
+
+1. `belongs_to: "[[project-kokobrain]]"` creates a hierarchical link.
+2. `related_to: ["[[topic-rust]]", "[[topic-svelte]]"]` creates associations.
+3. Any frontmatter field with wikilink values creates a relationship.
+4. The Backlinks panel shows a Relationships section with these connections.
+
+## How lifecycle works
+
+1. `_organized: true` marks a note as organized (out of inbox).
+2. `_archived: true` hides it from default views.
+3. `_favorite: true` marks it for the Favorites filter.
+4. The Properties panel shows action buttons to toggle these states.
+
+## Trying it locally
+
+1. Copy this folder into your vault.
+2. Switch to type sidebar mode (click the grid icon in the file explorer header).
+3. Browse Projects, People, and Topics sections.
+4. Open `project-kokobrain.md` and check the Backlinks panel for relationship backlinks.
+5. Enable Explicit Organization in Settings > Types to see the Inbox filter.
+
+See [Types & Relationships](../../documentation/25-types-and-relationships.md) for the full guide.
+
+```
+
+---
+
+## `_types/Person.md`
+
+```markdown
+---
+type: Type
+_icon: users
+_color: blue
+_order: 2
+_sidebar_label: People
+_visible: true
+---
+
+# Person
+
+A person you work with, manage, or collaborate on projects with.
+Link people to projects via `manager`, `assignee`, or custom relationship fields.
+
+```
+
+---
+
+## `_types/Project.md`
+
+```markdown
+---
+type: Type
+_icon: rocket
+_color: red
+_order: 1
+_sidebar_label: Projects
+_sort: title
+_visible: true
+_template: _system/templates/Project.md
+_list_properties_display:
+  - status
+  - priority
+---
+
+# Project
+
+A project is a body of work with a clear goal, timeline, and deliverables.
+Projects can have sub-tasks, related topics, and assigned people.
+
+```
+
+---
+
+## `_types/Topic.md`
+
+```markdown
+---
+type: Type
+_icon: tag
+_color: green
+_order: 4
+_sidebar_label: Topics
+_visible: true
+_list_properties_display:
+  - tags
+---
+
+# Topic
+
+A topic is a subject area or domain of knowledge.
+Use topics to group related notes and projects thematically.
+
+```
+
+---
+
+## `meeting-kickoff.md`
+
+```markdown
+---
+belongs_to: "[[project-kokobrain]]"
+date: 2026-01-15
+attendees:
+  - "[[person-alice]]"
+  - "[[person-bob]]"
+tags:
+  - meeting
+_organized: true
+---
+
+# Kickoff Meeting
+
+Initial planning meeting for the Kokobrain type system.
+
+## Decisions
+- Use frontmatter `type` field (not folder-based typing)
+- Relationship fields use wikilink values
+- Lifecycle managed by `_organized` / `_archived` / `_favorite` flags
+- Type definitions are notes with `type: Type`
+
+## Action items
+- [ ] Alice: draft type definition schema
+- [ ] Bob: prototype type sidebar component
+
+```
+
+---
+
+## `person-alice.md`
+
+```markdown
+---
+type: Person
+role: Engineering Manager
+team: Platform
+tags:
+  - engineering
+  - leadership
+_organized: true
+---
+
+# Alice Smith
+
+Engineering manager for the Platform team. Leads Kokobrain and related projects.
+
+## Notes
+- Prefers async communication over meetings
+- Available for 1:1s on Tuesdays and Thursdays
+- Deep expertise in Rust and systems programming
+
+```
+
+---
+
+## `person-bob.md`
+
+```markdown
+---
+type: Person
+role: Frontend Engineer
+team: Platform
+related_to: "[[topic-svelte]]"
+tags:
+  - engineering
+  - frontend
+---
+
+# Bob Chen
+
+Frontend engineer on the Platform team. New hire, still in onboarding.
+
+This note is not yet organized (no `_organized` flag), so it appears
+in the Inbox when Explicit Organization is enabled.
+
+```
+
+---
+
+## `project-kokobrain.md`
+
+```markdown
+---
+type: Project
+status: active
+priority: high
+manager: "[[person-alice]]"
+related_to:
+  - "[[topic-rust]]"
+  - "[[topic-svelte]]"
+tags:
+  - desktop
+  - open-source
+_organized: true
+_favorite: true
+---
+
+# Kokobrain
+
+Desktop note-taking app built with Svelte 5 and Tauri 2.
+
+## Goals
+- Full offline operation with local-first data
+- Markdown files as the source of truth
+- Fast search with FTS5 and semantic embeddings
+
+## Tasks
+- [x] Core editor with CodeMirror 6
+- [x] Wikilink resolution and backlinks
+- [x] Type system and relationship tracking
+- [ ] Mobile companion app
+
+```
+
+---
+
+## `project-website-redesign.md`
+
+```markdown
+---
+type: Project
+status: completed
+priority: low
+manager: "[[person-alice]]"
+belongs_to: "[[project-kokobrain]]"
+tags:
+  - marketing
+  - design
+_organized: true
+_archived: true
+---
+
+# Website Redesign
+
+Landing page redesign for the Kokobrain project site.
+
+## Outcome
+Shipped in Q1 2026. New design improved conversion by 40%.
+This project is now archived.
+
+```
+
+---
+
+## `topic-rust.md`
+
+```markdown
+---
+type: Topic
+tags:
+  - programming
+  - systems
+_organized: true
+_favorite: true
+---
+
+# Rust
+
+Systems programming language focused on safety, speed, and concurrency.
+
+## Why Rust for Kokobrain
+- Memory safety without garbage collection
+- Excellent FFI with Tauri for desktop apps
+- Strong type system catches bugs at compile time
+
+## Resources
+- The Rust Book: https://doc.rust-lang.org/book/
+- Rust by Example: https://doc.rust-lang.org/rust-by-example/
+
+```
+
+---
+
+## `topic-svelte.md`
+
+```markdown
+---
+type: Topic
+tags:
+  - programming
+  - frontend
+  - javascript
+_organized: true
+---
+
+# Svelte
+
+Compiler-based UI framework. Svelte 5 introduces runes for fine-grained reactivity.
+
+## Why Svelte for Kokobrain
+- Compiled output is small and fast
+- Runes ($state, $derived, $effect) replace stores
+- First-class TypeScript support
+- SvelteKit for routing and SSR (used for dev server)
+
+## Key patterns
+- `$effect` + `untrack()` for service calls
+- Getter-based stores instead of `$derived` in tests
+- PaneForge for resizable panels
+
+```
+
