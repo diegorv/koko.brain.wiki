@@ -36,7 +36,7 @@ After that, explore any topic that interests you.
 | 14 | [Graph View](Graph-View) | Interactive knowledge graph of note connections |
 | 15 | [File History](File-History) | Snapshots, diff viewer, retention policy, restore |
 | 16 | [Table of Contents](Table-Of-Contents) | Auto-generated outline panel from document headings |
-| 17 | [Terminal](Terminal) | Integrated terminal with multiple sessions |
+| 17 | [Terminal](17-terminal.md) | Integrated terminal with multiple sessions |
 | 18 | [Trash](Trash) | Built-in recycle bin, restore, permanent deletion |
 | 19 | [Settings](Settings) | Complete reference for all app settings |
 | 20 | [Keyboard Shortcuts](Keyboard-Shortcuts) | Full shortcut reference card |
