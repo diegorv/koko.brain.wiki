@@ -21,20 +21,27 @@ relationship backlinks, and lifecycle actions in action.
 | `_types/Project.md` | Type definition with custom icon, color, order, and template |
 | `_types/Person.md` | Type definition with built-in fallback overrides |
 | `_types/Topic.md` | Type definition with list properties display |
+| `_types/Meeting.md` | Type definition with `_view`, `_title_color`, and date-based sorting |
+| **View files** | |
+| `active-projects.view` | View with filter expression, custom icon/color, and `_title_color` |
+| `recent-meetings.view` | View with date-based filter and `duration()` function |
 | **Typed notes** | |
-| `project-kokobrain.md` | Project note with `belongs_to` and `related_to` relationships |
+| `project-kokobrain.md` | Project note with relationships, `_favorite`, and `_favorite_index` |
 | `project-website-redesign.md` | Archived project showing lifecycle flags |
+| `project-inbox-example.md` | Project in inbox (`_organized: false`) |
 | `person-alice.md` | Person note linked via `manager` relationship from projects |
 | `person-bob.md` | Person note in inbox (not organized) |
-| `topic-rust.md` | Topic note with favorites and multiple backlinks |
+| `topic-rust.md` | Topic note with favorites, `_order`, and multiple backlinks |
 | `topic-svelte.md` | Topic note referenced by projects |
 | `meeting-kickoff.md` | Untyped note with `belongs_to` relationship |
+| `meeting-weekly-standup.md` | Meeting note using `is_a` alias, with `_order` and attendees |
 
 ## How types work
 
 1. Notes declare their type via `type: Project` (or `is_a: Project`) in frontmatter.
 2. Type definition notes (`type: Type`) customize how each type appears in the sidebar.
 3. The type sidebar groups notes by type and supports filtering by lifecycle state.
+4. View files (`.view`) define saved filter queries that appear as sidebar nav items alongside types.
 
 ## How relationships work
 
@@ -54,11 +61,37 @@ relationship backlinks, and lifecycle actions in action.
 
 1. Copy this folder into your vault.
 2. Switch to type sidebar mode (click the grid icon in the file explorer header).
-3. Browse Projects, People, and Topics sections.
+3. Browse Projects, People, Topics, and Meetings sections. Also check "Active Projects" and "Recent Meetings" view entries.
 4. Open `project-kokobrain.md` and check the Backlinks panel for relationship backlinks.
 5. Enable Explicit Organization in Settings > Types to see the Inbox filter.
 
 See [Types & Relationships](../../documentation/25-types-and-relationships.md) for the full guide.
+
+```
+
+---
+
+## `_types/Meeting.md`
+
+```markdown
+---
+type: Type
+_icon: calendar
+_color: purple
+_order: 4
+_sidebar_label: Meetings
+_sort: created
+_view: all
+_visible: true
+_title_color: "#a855f7"
+_list_properties_display:
+  - date
+  - attendees
+---
+
+# Meeting
+
+A meeting note captures attendees, agenda, discussion points, and action items.
 
 ```
 
@@ -134,6 +167,28 @@ Use topics to group related notes and projects thematically.
 
 ---
 
+## `active-projects.view`
+
+```
+---
+_sidebar_label: Active Projects
+_order: 10
+_sort: modified
+_icon: rocket
+_color: green
+_title_color: "#22c55e"
+_list_properties_display:
+  - status
+  - priority
+  - manager
+---
+
+type == "Project" and status == "active"
+
+```
+
+---
+
 ## `meeting-kickoff.md`
 
 ```markdown
@@ -161,6 +216,43 @@ Initial planning meeting for the Kokobrain type system.
 ## Action items
 - [ ] Alice: draft type definition schema
 - [ ] Bob: prototype type sidebar component
+
+```
+
+---
+
+## `meeting-weekly-standup.md`
+
+```markdown
+---
+is_a: Meeting
+date: 2026-05-20
+attendees:
+  - "[[person-alice]]"
+  - "[[person-bob]]"
+belongs_to: "[[project-kokobrain]]"
+_organized: true
+_order: 1
+---
+
+# Weekly Standup - May 20
+
+## Attendees
+- [[person-alice]] - Engineering lead
+- [[person-bob]] - Frontend dev
+
+## Agenda
+1. Sprint progress review
+2. Blocker discussion
+3. Next week planning
+
+## Action Items
+- [ ] Alice: finalize search reranker integration
+- [ ] Bob: fix type sidebar performance regression
+- [x] Review PR #142
+
+## Notes
+Good progress on the semantic search front. Reranker model download flow needs UX polish.
 
 ```
 
@@ -216,6 +308,28 @@ in the Inbox when Explicit Organization is enabled.
 
 ---
 
+## `project-inbox-example.md`
+
+```markdown
+---
+type: Project
+status: draft
+priority: medium
+_organized: false
+---
+
+# New Mobile App Idea
+
+This note is in the **Inbox** because `_organized: false`.
+
+It will appear in the Inbox nav item in the type sidebar when Explicit Organization mode is enabled in Settings > Types.
+
+Click "Organize" in the Properties panel to move it out of the inbox.
+
+```
+
+---
+
 ## `project-kokobrain.md`
 
 ```markdown
@@ -232,6 +346,8 @@ tags:
   - open-source
 _organized: true
 _favorite: true
+_favorite_index: 1
+_order: 1
 ---
 
 # Kokobrain
@@ -281,6 +397,23 @@ This project is now archived.
 
 ---
 
+## `recent-meetings.view`
+
+```
+---
+_sidebar_label: Recent Meetings
+_order: 20
+_sort: created
+_icon: calendar
+_color: purple
+---
+
+type == "Meeting" and file.created > today() - duration("30d")
+
+```
+
+---
+
 ## `topic-rust.md`
 
 ```markdown
@@ -291,6 +424,8 @@ tags:
   - systems
 _organized: true
 _favorite: true
+_favorite_index: 1
+_order: 2
 ---
 
 # Rust
