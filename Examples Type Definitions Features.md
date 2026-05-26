@@ -22,11 +22,16 @@ sidebar, relationship backlinks, and lifecycle actions in action.
 
 | File | Demonstrates |
 |------|--------------|
-| **Type definitions** | |
-| `_types/Project.md` | Type definition with custom icon, color, order, and template |
-| `_types/Person.md` | Type definition with built-in fallback overrides |
-| `_types/Topic.md` | Type definition with list properties display |
-| `_types/Meeting.md` | Type definition with `_view`, `_title_color`, and date-based sorting |
+| **Type definitions (all 8 Portent types + Meeting)** | |
+| `_types/Responsibility.md` | PORT: long-running area of accountability |
+| `_types/Project.md` | PORT: type definition with custom icon, color, order, and template |
+| `_types/Operation.md` | PORT: recurring work with frequency and `belongs_to` display |
+| `_types/Task.md` | PORT: one-off work with priority and `belongs_to` display |
+| `_types/Event.md` | ENTP: things that happened, date-based sorting |
+| `_types/Note.md` | ENTP: default type for knowledge artifacts |
+| `_types/Topic.md` | ENTP: type definition with list properties display |
+| `_types/Person.md` | ENTP: type definition with built-in fallback overrides |
+| `_types/Meeting.md` | Custom type with `_view`, `_title_color`, and date-based sorting |
 | **View files** | |
 | `active-projects.view` | View with filter expression, custom icon/color, and `_title_color` |
 | `recent-meetings.view` | View with date-based filter and `duration()` function |
@@ -38,6 +43,11 @@ sidebar, relationship backlinks, and lifecycle actions in action.
 | `person-bob.md` | Person note in inbox (not organized) |
 | `topic-rust.md` | Topic note with favorites, `_order`, and multiple backlinks |
 | `topic-svelte.md` | Topic note referenced by projects |
+| `responsibility-stay-in-shape.md` | Responsibility with metrics and linked operations |
+| `operation-strength-training.md` | Operation with `belongs_to` Responsibility and frequency |
+| `task-sign-up-playtomic.md` | Task with checklist, `belongs_to` Responsibility |
+| `event-product-launch.md` | Event with date, `belongs_to` Project, multiple relationships |
+| `note-portent-overview.md` | Note with `belongs_to` and `related_to`, reference material |
 | `meeting-kickoff.md` | Untyped note with `belongs_to` relationship |
 | `meeting-weekly-standup.md` | Meeting note using `is_a` alias, with `_order` and attendees |
 
@@ -66,11 +76,36 @@ sidebar, relationship backlinks, and lifecycle actions in action.
 
 1. Copy this folder into your vault.
 2. Switch to type sidebar mode (click the grid icon in the file explorer header).
-3. Browse Projects, People, Topics, and Meetings sections. Also check "Active Projects" and "Recent Meetings" view entries.
+3. Browse all sections: Responsibilities, Projects, Operations, Meetings, Topics, Tasks, Events, Notes, and People. Also check "Active Projects" and "Recent Meetings" view entries.
 4. Open `project-kokobrain.md` and check the Backlinks panel for relationship backlinks.
 5. Enable Explicit Organization in Settings > Types to see the Inbox filter.
 
 See [Types & Relationships](../../documentation/25-types-and-relationships.md) for the full guide.
+
+```
+
+---
+
+## `_types/Event.md`
+
+```markdown
+---
+type: Type
+_icon: calendar
+_color: yellow
+_order: 6
+_sidebar_label: Events
+_sort: created
+_visible: true
+_list_properties_display:
+  - date
+  - belongs_to
+---
+
+# Event
+
+An event is something that happened and should be retained in long-term memory.
+Use for decisions, achievements, incidents, or personal moments.
 
 ```
 
@@ -97,6 +132,56 @@ _list_properties_display:
 # Meeting
 
 A meeting note captures attendees, agenda, discussion points, and action items.
+
+```
+
+---
+
+## `_types/Note.md`
+
+```markdown
+---
+type: Type
+_icon: file-text
+_color: gray
+_order: 8
+_sidebar_label: Notes
+_sort: modified
+_visible: true
+_list_properties_display:
+  - belongs_to
+  - related_to
+---
+
+# Note
+
+A note is a durable knowledge artifact -- documents, references, research summaries,
+decision records, or reusable material. The default type for unclassified information.
+
+```
+
+---
+
+## `_types/Operation.md`
+
+```markdown
+---
+type: Type
+_icon: repeat
+_color: purple
+_order: 3
+_sidebar_label: Operations
+_sort: title
+_visible: true
+_list_properties_display:
+  - belongs_to
+  - frequency
+---
+
+# Operation
+
+An operation is a recurring piece of work that can be completed in one sitting.
+Use for procedures, reviews, checklists, or maintenance routines.
 
 ```
 
@@ -149,6 +234,55 @@ Projects can have sub-tasks, related topics, and assigned people.
 
 ---
 
+## `_types/Responsibility.md`
+
+```markdown
+---
+type: Type
+_icon: target
+_color: blue
+_order: 0
+_sidebar_label: Responsibilities
+_sort: title
+_visible: true
+_list_properties_display:
+  - status
+---
+
+# Responsibility
+
+A responsibility is a long-running area of accountability with metrics or KPIs.
+Responsibilities don't have a fixed end date -- they represent standards to maintain.
+
+```
+
+---
+
+## `_types/Task.md`
+
+```markdown
+---
+type: Type
+_icon: check-square
+_color: orange
+_order: 5
+_sidebar_label: Tasks
+_sort: modified
+_visible: true
+_list_properties_display:
+  - belongs_to
+  - priority
+---
+
+# Task
+
+A task is a one-off piece of work that can be completed in one sitting.
+Tasks can also live in a dedicated tool and link back to projects via relationships.
+
+```
+
+---
+
 ## `_types/Topic.md`
 
 ```markdown
@@ -189,6 +323,34 @@ _list_properties_display:
 ---
 
 type == "Project" and status == "active"
+
+```
+
+---
+
+## `event-product-launch.md`
+
+```markdown
+---
+type: Event
+date: 2026-03-15
+belongs_to: "[[project-kokobrain]]"
+related_to:
+  - "[[person-alice]]"
+  - "[[topic-rust]]"
+tags:
+  - milestone
+_organized: true
+---
+
+# Kokobrain v2.0 Launch
+
+Public release of Kokobrain 2.0 with the type system and semantic search.
+
+## Outcome
+- 500+ downloads in the first week
+- Positive feedback on the type sidebar UX
+- Three bug reports filed (all minor)
 
 ```
 
@@ -258,6 +420,70 @@ _order: 1
 
 ## Notes
 Good progress on the semantic search front. Reranker model download flow needs UX polish.
+
+```
+
+---
+
+## `note-portent-overview.md`
+
+```markdown
+---
+type: Note
+related_to:
+  - "[[topic-rust]]"
+  - "[[topic-svelte]]"
+belongs_to: "[[project-kokobrain]]"
+tags:
+  - reference
+  - knowledge-management
+_organized: true
+---
+
+# Portent Overview
+
+Reference note summarizing the Portent specification.
+
+## Core Ideas
+- **Types:** PORT (Project, Operation, Responsibility, Task) + ENTP (Event, Note, Topic, Person)
+- **Relationships:** `belongs_to` (strong/ownership) and `related_to` (loose/association)
+- **Lifecycle:** Capture → Organize → Archive
+
+## Links
+- Spec: https://portent.md
+- Template vault: https://github.com/refactoringhq/portent-vault-template
+- Author: Luca Rossi (https://refactoring.fm)
+
+```
+
+---
+
+## `operation-strength-training.md`
+
+```markdown
+---
+type: Operation
+frequency: 3x per week
+belongs_to: "[[responsibility-stay-in-shape]]"
+tags:
+  - health
+  - fitness
+_organized: true
+---
+
+# Strength Training Routine
+
+Recurring workout routine -- a procedure repeated on a regular schedule.
+
+## Routine
+1. Warm-up: 10 min mobility
+2. Compound lifts: squat, deadlift, bench press (3x5)
+3. Accessories: rows, pull-ups, lunges (3x10)
+4. Cool-down: 5 min stretching
+
+## Notes
+- Track progressive overload in a spreadsheet
+- Deload every 4th week
 
 ```
 
@@ -414,6 +640,61 @@ _color: purple
 ---
 
 type == "Meeting" and file.created > today() - duration("30d")
+
+```
+
+---
+
+## `responsibility-stay-in-shape.md`
+
+```markdown
+---
+type: Responsibility
+status: active
+tags:
+  - health
+  - personal
+_organized: true
+_order: 1
+---
+
+# Stay in Good Shape
+
+Long-running responsibility to maintain physical health.
+
+## Metrics
+- VO2 max above 45
+- Train at least 3x per week
+- Annual health checkup
+
+## Related Operations
+- [[operation-strength-training]]
+
+## Related Projects
+- Projects that belong to this responsibility appear in the Backlinks panel
+
+```
+
+---
+
+## `task-sign-up-playtomic.md`
+
+```markdown
+---
+type: Task
+priority: low
+belongs_to: "[[responsibility-stay-in-shape]]"
+_organized: true
+---
+
+# Sign Up to Playtomic
+
+One-off task: create a Playtomic account to book padel courts.
+
+- [ ] Download the app
+- [ ] Create account
+- [ ] Add payment method
+- [ ] Book first session
 
 ```
 
