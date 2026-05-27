@@ -28,7 +28,7 @@ Each rule consists of:
 |-------|-------------|
 | **Name** | A human-readable label for the rule (e.g. "Archive completed projects") |
 | **Expression** | A condition written in the Collection expression language (see below) |
-| **Destination** | Target folder path, relative to the vault root (e.g. `Archive/done`) |
+| **Destination** | Target folder path, relative to the vault root. Supports `{variable}` templates (see below) |
 | **Enabled** | Individual toggle — you can disable a rule without deleting it |
 | **Icon** (optional) | An icon applied to the file after it is moved |
 
@@ -63,6 +63,38 @@ Move notes with a `due` date in the past.
 > [!TIP]
 > Open [Collection](Collection) to experiment with expressions before adding them as Auto Move rules. The Collection table view uses the same expression engine, so you can validate your filter there first.
 
+## Dynamic Destinations
+
+Destination paths support `{variable}` templates that are resolved at move time based on the note's properties and location.
+
+| Variable | Value | Example |
+|----------|-------|---------|
+| `{folder}` | Current vault-relative folder of the note | `work/squad-payments` |
+| `{basename}` | Filename without extension | `Migrate-Gateway` |
+| `{type}` | Frontmatter `type` property | `project` |
+| `{status}` | Frontmatter `status` property | `done` |
+| `{year}` | Current year | `2026` |
+| `{month}` | Current month (zero-padded) | `05` |
+
+### Examples
+
+```
+{folder}/_archive
+```
+Move to an `_archive` subfolder within the note's current folder. A note in `work/squad-payments/` moves to `work/squad-payments/_archive/`.
+
+```
+Archive/{type}/{year}
+```
+Move to a type-organized archive by year. A project archived in 2026 moves to `Archive/project/2026/`.
+
+```
+{folder}/_archive/{status}
+```
+Combine folder-relative archiving with status. A done project in `work/` moves to `work/_archive/done/`.
+
+Unknown variables are left as-is in the path.
+
 ## Excluded Folders
 
 You can define folders that are **never** evaluated for Auto Move, even if a rule would match. This is useful for:
@@ -82,6 +114,33 @@ The default is `3000 ms` (3 seconds). Increase it if you find moves happening to
 ## Applying Icons After Move
 
 Each rule can optionally assign an icon to the moved file. This integrates with [File Icons](02-file-explorer.md#file-icons) — you pick an icon pack, icon name, and optional colors. The icon is applied to the file at its new path after the move completes.
+
+## Type-Driven Lifecycle Rules
+
+Type definitions can declare an `_archive_to` field in their frontmatter. When present, Kokobrain automatically generates an auto-move rule for that type — no manual rule needed.
+
+### Example type definition
+
+```yaml
+---
+type: Type
+_icon: rocket
+_color: red
+_archive_to: "{folder}/_archive"
+---
+# Project
+```
+
+With this definition, any note with `type: Project` and `_archived: true` will be automatically moved to `_archive/` within its current folder.
+
+### How it works
+
+1. Kokobrain reads all type definitions (notes with `type: Type`)
+2. For each type with `_archive_to`, a rule is generated: `type == "TypeName" and _archived == true`
+3. The destination supports [dynamic templates](#dynamic-destinations) (e.g. `{folder}/_archive`)
+4. Generated rules run **after** user-defined rules — user rules take priority
+
+This means you can define archive behavior once in the type definition, and it applies to all notes of that type across the entire vault.
 
 ## Configuration File
 
