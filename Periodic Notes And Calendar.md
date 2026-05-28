@@ -234,5 +234,5 @@ This means the navigation links in your templates (like the "Yesterday" and "Tom
 
 ## Next Steps
 
-- [Quick Notes & Templates](Quick-Notes-And-Templates) -- Other ways to create structured notes
+- [Quick Capture & Templates](Quick-Notes-And-Templates) -- Other ways to create structured notes
 - [Sidebar Panels](Sidebar-Panels) -- Calendar panel and properties

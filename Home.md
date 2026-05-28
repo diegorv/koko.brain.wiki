@@ -28,7 +28,7 @@ After that, explore any topic that interests you.
 | 06 | [Search & Navigation](Search-And-Navigation) | Quick Switcher, Command Palette, full-text and semantic search |
 | 07 | [Sidebar Panels](Sidebar-Panels) | Backlinks, outgoing links, tags, properties, calendar |
 | 08 | [Periodic Notes & Calendar](Periodic-Notes-And-Calendar) | Daily/weekly/monthly/quarterly notes, calendar panel |
-| 09 | [Quick Notes & Templates](Quick-Notes-And-Templates) | Instant capture, 1:1 meeting notes, template system |
+| 09 | [Quick Capture & Templates](Quick-Notes-And-Templates) | Instant capture (composer popover + clipboard shortcut + Cmd+N), 1:1 meeting notes, template system |
 | 10 | [Tasks & Todoist](Tasks-And-Todoist) | Aggregated task view, metadata, Todoist sync |
 | 11 | [Canvas](Canvas) | Infinite visual canvas with nodes, edges, and colors |
 | 12 | [Collection](Collection) | Table/database view for querying notes by properties |
