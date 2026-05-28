@@ -13,7 +13,7 @@ Sample notes demonstrating types, relationships, lifecycle flags, and
 type definitions -- inspired by the [Portent](https://portent.md) knowledge base
 specification. Portent defines eight default types (Projects, Operations,
 Responsibilities, Tasks, Events, Notes, Topics, People) with graph-style
-relationships (`belongs_to`, `related_to`) and a capture/organize/archive
+relationships (`_belongs_to`, `_related_to`) and a capture/organize/archive
 lifecycle. This folder shows how Kokobrain implements those ideas with
 free-form types and frontmatter flags. Open in Kokobrain to see the type
 sidebar, relationship backlinks, and lifecycle actions in action.
@@ -25,8 +25,8 @@ sidebar, relationship backlinks, and lifecycle actions in action.
 | **Type definitions (all 8 Portent types + Meeting)** | |
 | `_types/Responsibility.md` | PORT: long-running area of accountability |
 | `_types/Project.md` | PORT: type definition with custom icon, color, order, and template |
-| `_types/Operation.md` | PORT: recurring work with frequency and `belongs_to` display |
-| `_types/Task.md` | PORT: one-off work with priority and `belongs_to` display |
+| `_types/Operation.md` | PORT: recurring work with frequency and `_belongs_to` display |
+| `_types/Task.md` | PORT: one-off work with priority and `_belongs_to` display |
 | `_types/Event.md` | ENTP: things that happened, date-based sorting |
 | `_types/Note.md` | ENTP: default type for knowledge artifacts |
 | `_types/Topic.md` | ENTP: type definition with list properties display |
@@ -44,11 +44,11 @@ sidebar, relationship backlinks, and lifecycle actions in action.
 | `topic-rust.md` | Topic note with favorites, `_order`, and multiple backlinks |
 | `topic-svelte.md` | Topic note referenced by projects |
 | `responsibility-stay-in-shape.md` | Responsibility with metrics and linked operations |
-| `operation-strength-training.md` | Operation with `belongs_to` Responsibility and frequency |
-| `task-sign-up-playtomic.md` | Task with checklist, `belongs_to` Responsibility |
-| `event-product-launch.md` | Event with date, `belongs_to` Project, multiple relationships |
-| `note-portent-overview.md` | Note with `belongs_to` and `related_to`, reference material |
-| `meeting-kickoff.md` | Untyped note with `belongs_to` relationship |
+| `operation-strength-training.md` | Operation with `_belongs_to` Responsibility and frequency |
+| `task-sign-up-playtomic.md` | Task with checklist, `_belongs_to` Responsibility |
+| `event-product-launch.md` | Event with date, `_belongs_to` Project, multiple relationships |
+| `note-portent-overview.md` | Note with `_belongs_to` and `_related_to`, reference material |
+| `meeting-kickoff.md` | Untyped note with `_belongs_to` relationship |
 | `meeting-weekly-standup.md` | Meeting note using `is_a` alias, with `_order` and attendees |
 
 ## How types work
@@ -60,8 +60,8 @@ sidebar, relationship backlinks, and lifecycle actions in action.
 
 ## How relationships work
 
-1. `belongs_to: "[[project-kokobrain]]"` creates a hierarchical link.
-2. `related_to: ["[[topic-rust]]", "[[topic-svelte]]"]` creates associations.
+1. `_belongs_to: "[[project-kokobrain]]"` creates a hierarchical link.
+2. `_related_to: ["[[topic-rust]]", "[[topic-svelte]]"]` creates associations.
 3. Any frontmatter field with wikilink values creates a relationship.
 4. The Backlinks panel shows a Relationships section with these connections.
 
@@ -99,7 +99,7 @@ _sort: created
 _visible: true
 _list_properties_display:
   - date
-  - belongs_to
+  - _belongs_to
 ---
 
 # Event
@@ -149,8 +149,8 @@ _sidebar_label: Notes
 _sort: modified
 _visible: true
 _list_properties_display:
-  - belongs_to
-  - related_to
+  - _belongs_to
+  - _related_to
 ---
 
 # Note
@@ -174,7 +174,7 @@ _sidebar_label: Operations
 _sort: title
 _visible: true
 _list_properties_display:
-  - belongs_to
+  - _belongs_to
   - frequency
 ---
 
@@ -270,7 +270,7 @@ _sidebar_label: Tasks
 _sort: modified
 _visible: true
 _list_properties_display:
-  - belongs_to
+  - _belongs_to
   - priority
 ---
 
@@ -334,8 +334,8 @@ type == "Project" and status == "active"
 ---
 type: Event
 date: 2026-03-15
-belongs_to: "[[project-kokobrain]]"
-related_to:
+_belongs_to: "[[project-kokobrain]]"
+_related_to:
   - "[[person-alice]]"
   - "[[topic-rust]]"
 tags:
@@ -360,7 +360,7 @@ Public release of Kokobrain 2.0 with the type system and semantic search.
 
 ```markdown
 ---
-belongs_to: "[[project-kokobrain]]"
+_belongs_to: "[[project-kokobrain]]"
 date: 2026-01-15
 attendees:
   - "[[person-alice]]"
@@ -397,7 +397,7 @@ date: 2026-05-20
 attendees:
   - "[[person-alice]]"
   - "[[person-bob]]"
-belongs_to: "[[project-kokobrain]]"
+_belongs_to: "[[project-kokobrain]]"
 _organized: true
 _order: 1
 ---
@@ -430,10 +430,10 @@ Good progress on the semantic search front. Reranker model download flow needs U
 ```markdown
 ---
 type: Note
-related_to:
+_related_to:
   - "[[topic-rust]]"
   - "[[topic-svelte]]"
-belongs_to: "[[project-kokobrain]]"
+_belongs_to: "[[project-kokobrain]]"
 tags:
   - reference
   - knowledge-management
@@ -446,7 +446,7 @@ Reference note summarizing the Portent specification.
 
 ## Core Ideas
 - **Types:** PORT (Project, Operation, Responsibility, Task) + ENTP (Event, Note, Topic, Person)
-- **Relationships:** `belongs_to` (strong/ownership) and `related_to` (loose/association)
+- **Relationships:** `_belongs_to` (strong/ownership) and `_related_to` (loose/association)
 - **Lifecycle:** Capture → Organize → Archive
 
 ## Links
@@ -464,7 +464,7 @@ Reference note summarizing the Portent specification.
 ---
 type: Operation
 frequency: 3x per week
-belongs_to: "[[responsibility-stay-in-shape]]"
+_belongs_to: "[[responsibility-stay-in-shape]]"
 tags:
   - health
   - fitness
@@ -522,7 +522,7 @@ Engineering manager for the Platform team. Leads Kokobrain and related projects.
 type: Person
 role: Frontend Engineer
 team: Platform
-related_to: "[[topic-svelte]]"
+_related_to: "[[topic-svelte]]"
 tags:
   - engineering
   - frontend
@@ -569,7 +569,7 @@ type: Project
 status: active
 priority: high
 manager: "[[person-alice]]"
-related_to:
+_related_to:
   - "[[topic-rust]]"
   - "[[topic-svelte]]"
 tags:
@@ -608,7 +608,7 @@ type: Project
 status: completed
 priority: low
 manager: "[[person-alice]]"
-belongs_to: "[[project-kokobrain]]"
+_belongs_to: "[[project-kokobrain]]"
 tags:
   - marketing
   - design
@@ -683,7 +683,7 @@ Long-running responsibility to maintain physical health.
 ---
 type: Task
 priority: low
-belongs_to: "[[responsibility-stay-in-shape]]"
+_belongs_to: "[[responsibility-stay-in-shape]]"
 _organized: true
 ---
 
