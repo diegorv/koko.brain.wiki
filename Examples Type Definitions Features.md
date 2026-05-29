@@ -309,7 +309,6 @@ Use topics to group related notes and projects thematically.
 ## `active-projects.view`
 
 ```
----
 _sidebar_label: Active Projects
 _order: 10
 _sort: modified
@@ -320,9 +319,10 @@ _list_properties_display:
   - status
   - priority
   - manager
----
-
-type == "Project" and status == "active"
+views:
+  - type: table
+    name: Active Projects
+filters: 'type == "Project" && status == "active"'
 
 ```
 
@@ -631,15 +631,15 @@ This project is now archived.
 ## `recent-meetings.view`
 
 ```
----
 _sidebar_label: Recent Meetings
 _order: 20
 _sort: created
 _icon: calendar
 _color: purple
----
-
-type == "Meeting" and file.created > today() - duration("30d")
+views:
+  - type: table
+    name: Recent Meetings
+filters: 'type == "Meeting" && file.created > today() - duration("30d")'
 
 ```
 
