@@ -18,10 +18,11 @@ Collection are great for:
 
 ## Creating a Collection
 
-There are two ways to create a collection:
+There are three ways to create a collection:
 
-1. **From the file explorer:** Create a new file and give it a `.collection` extension (e.g., `projects.collection`).
-2. **Manually:** You can also create the file from any file manager or terminal — just make sure the extension is `.collection`.
+1. **Right-click in the file explorer** — Choose **"New Collection"**. Kokobrain writes an `Untitled.collection` with one empty table view and immediately puts the file in rename mode.
+2. **Inside a `.md` file** — Use a ` ```collection ` fenced code block to embed a collection inline (see [Inline Collection](#inline-collection-code-blocks)).
+3. **Manually** — Create the file from any file manager or terminal — just make sure the extension is `.collection`.
 
 When you open a `.collection` file for the first time, Kokobrain will present an empty table ready for configuration.
 
@@ -129,15 +130,29 @@ Formula columns are useful for creating derived data without modifying the under
 
 ## Multiple Views
 
-A single `.collection` file can contain multiple named views. Each view has its own independent set of:
+A single `.collection` or `.view` file can contain multiple named views. Each view has its own independent set of:
 
 - Filters
 - Sort order
 - Visible columns
+- View type (`table`, `calendar`, or `linear-calendar`)
 
-Switch between views using the tabs at the top of the collection editor.
+When a file has more than one view, the collection editor renders a tab strip at the top — one tab per view name. Click a tab to switch the visible view. The Filter, Sort, and Properties toolbar panels rebind to the active view, so edits go into the view you are looking at. Files with a single view also show the tab strip with a single tab, alongside the controls described below.
+
+### Managing views
+
+The tab strip exposes three editing affordances:
+
+- **Add a view** — click the **+** button at the end of the tab strip. A fresh `Untitled` table view is appended and selected, with the tab name pre-focused for renaming. Press **Enter** to confirm or **Escape** to keep the default name.
+- **Rename a view** — double-click a tab, type the new name, then press **Enter** (or click elsewhere) to confirm. **Escape** discards the change. Empty or whitespace-only names are ignored.
+- **Right-click a tab** for the full menu: **Rename**, **Change type** (Table / Calendar / Linear Calendar), or **Delete view**. Delete is disabled when only one view remains — every `.collection` and `.view` must keep at least one view.
+
+When you change a view's type, all calendar-specific keys (`dateProperty`, `endDateProperty`, `weekStartDay`, `colorProperty`) stay in the YAML even after switching to `table`. The table renderer ignores them, but they reappear unchanged when you switch back to a calendar layout, so toggling type does not lose configuration.
 
 This is useful when you want different perspectives on the same data. For example, you might have one view called "Active Projects" that filters for `status: active`, and another called "Completed Projects" that filters for `status: done` — both defined in the same `.collection` file.
+
+> [!NOTE]
+> When a `.view` file is selected from the **type sidebar** (instead of opened from the file explorer), only the first view in the `views:` array is rendered, and the rest are ignored. The type sidebar's note list cannot draw calendar or linear-calendar layouts. Open the `.view` from the file explorer to access the full multi-view experience with the tab strip.
 
 ## Result Limit
 
