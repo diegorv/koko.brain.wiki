@@ -52,7 +52,7 @@ The Properties panel shows the YAML frontmatter of the current note as editable 
 
 ### Lifecycle Actions
 
-If the current note has a type defined, lifecycle action buttons appear at the top of the Properties panel: **Organize**, **To Inbox**, **Archive**, **Unarchive**, and **Favorite**. These change the note's `_lifecycle` property. See [Types & Relationships](Types-And-Relationships) for details.
+Lifecycle action buttons appear at the top of the Properties panel for any Markdown note: **Organize** / **To Inbox**, **Archive** / **Unarchive**, and **Favorite**. These toggle the note's `_organized`, `_archived`, and `_favorite` frontmatter flags. See [Types & Relationships](Types-And-Relationships) for details.
 
 ### Adding a property
 
@@ -60,7 +60,11 @@ If the current note has a type defined, lifecycle action buttons appear at the t
 2. Type the property name and press Enter.
 3. Enter the value.
 
-For relationship properties (fields that hold wikilinks), a **"+"** search button appears next to the field, letting you search your vault and pick a note to add as a relationship link.
+### Relationships
+
+A dedicated **Relationships** section at the bottom of the panel holds three fixed relationship fields: **Belongs To**, **Related To**, and **Has Many** (the `_belongs_to`, `_related_to`, and `_has_many` frontmatter keys). Each field has a **"+"** search button that lets you search your vault and pick a note to add as a relationship link. Linked notes appear below the field; hover over one and click the (x) button to remove it.
+
+When the note has a `_type` set, a **type selector** dropdown appears at the top of the panel, letting you change the note's type.
 
 ### Editing a property
 
@@ -81,9 +85,11 @@ For relationship properties (fields that hold wikilinks), a **"+"** search butto
 
 The Backlinks panel shows which other notes link **to** the currently open note. This creates a reverse index of your knowledge, letting you discover connections you might not remember.
 
-![Backlinks panel showing linked and unlinked mentions](screenshots/backlinks.png)
+![Backlinks panel showing linked mentions](screenshots/backlinks.png)
 
-The panel shows **linked mentions** — notes that contain an explicit `[[wikilink]]` pointing to this note. Click any backlink to open that source note.
+The panel shows **linked mentions** - notes that contain an explicit `[[wikilink]]` pointing to this note. Click any backlink to open that source note.
+
+The Backlinks panel is **collapsed by default**. It fetches its data only the first time you expand it, so opening a note does not compute backlinks until you ask for them. When you switch to a different note, the panel collapses and clears itself, then re-fetches the next time you expand it.
 
 ### Relationship Backlinks
 
@@ -101,6 +107,8 @@ The Outgoing Links panel shows all `[[wikilinks]]` found in the currently open n
 
 The panel shows all outgoing links — resolved wikilinks (clickable) and unresolved links (highlighted with a warning icon, where the target note does not exist yet). This is useful for seeing at a glance what your note references and whether any links are broken.
 
+Like Backlinks, the Outgoing Links panel is **collapsed by default** and fetches its links only on first expand. Switching to a different note collapses and clears it, so it re-fetches the next time you expand it.
+
 ---
 
 ## Tags
@@ -111,15 +119,14 @@ The Tags panel shows all `#tags` used across your entire vault, organized in a h
 
 ### Controls at the top
 
-- **Sort** — Toggle between A-Z (alphabetical) and by count (most used first).
-- **Filter** — A text input to narrow the tag list by name.
-- **Hide rare tags** — Toggle to hide tags with fewer than 10 uses.
+- **Sort** - Toggle between A-Z (alphabetical) and by count (most used first).
+- **Hide rare tags** - The filter icon toggles hiding tags with fewer than 10 uses.
 
 ### Clicking a tag
 
 Clicking a tag name opens the Search panel filtered to that tag. It sets the search query to `tag:tagname`, showing all notes that contain that tag.
 
-You can also open Tags as a **dedicated virtual tab** via the Command Palette: `Cmd+P` → "Toggle Tags View".
+You can also open Tags as a **dedicated virtual tab** via the Command Palette: `Cmd+P` → "Toggle Tags View". This opens a full-height Tags browser in the main editor area (the tags UI is only ever shown here, not docked in a sidebar). It offers the same controls described above - the **Sort** toggle (A-Z vs. by count) and the **Hide rare tags** filter (hides tags with fewer than 10 uses) - and clicking a tag still opens Search filtered to `tag:tagname`.
 
 ### Tag colors
 

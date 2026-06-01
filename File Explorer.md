@@ -15,11 +15,10 @@ Below the header, the file tree displays all files and folders in the vault. At 
 
 ## Creating Files and Folders
 
-There are three ways to create new items:
+There are two ways to create new items:
 
-1. **Header buttons** — Click the New File (page+) or New Folder (folder+) icon in the file explorer header.
-2. **Right-click menu** — Right-click any file, folder, or empty area in the explorer and choose "New File", "New Folder", "New Canvas", "New Kanban Board", or "New Collection".
-3. **Command Palette** — Press `Cmd+P`, then type "New File", "New Folder", "New Canvas", or "New Kanban Board".
+1. **Right-click menu** — Right-click any file, folder, or empty area in the explorer and choose "New File", "New Folder", "New Canvas", "New Kanban Board", or "New Collection".
+2. **Command Palette** — Press `Cmd+P`, then type "New File", "New Folder", "New Canvas", or "New Kanban Board".
 
 New items are created inside the currently selected folder. If nothing is selected, they are placed at the vault root.
 
@@ -37,8 +36,21 @@ An inline input field appears with the current name pre-selected. For files, the
 
 Press **Enter** to confirm or **Escape** to cancel.
 
+### Automatic wikilink updates on rename
+
+When you rename a Markdown file, Kokobrain automatically rewrites every wikilink across your vault that pointed to it, so your links never break. This happens silently, with no prompt and no confirmation. Every `[[old name]]` reference becomes `[[new name]]`.
+
+The rewrite preserves the rest of each link:
+
+- Embeds keep their leading `!`, so `![[old name]]` becomes `![[new name]]`.
+- Heading links keep the heading, so `[[old name#Section]]` becomes `[[new name#Section]]`.
+- Block links keep the block reference, so `[[old name#^block-id]]` becomes `[[new name#^block-id]]`.
+- Aliases keep the display text, so `[[old name|click here]]` becomes `[[new name|click here]]`.
+
+Matching is case-insensitive, so `[[old note]]` is updated even when the file is named `Old Note`.
+
 > [!TIP]
-> When you rename a file, Kokobrain automatically updates all wikilinks across your vault. Every `[[old name]]` reference becomes `[[new name]]`, so your links never break.
+> The update runs only when the note name actually changes. Moving a file to another folder (without renaming it) does not rewrite wikilinks, because basename-style links keep resolving to the same note.
 
 ## Moving Files and Folders (Drag and Drop)
 
@@ -68,7 +80,7 @@ Right-clicking a file or folder opens a context menu with the following options:
 | **New Canvas** | Creates a new `.canvas` file in this location |
 | **New Kanban Board** | Creates a new `.kanban` file in this location |
 | **New Collection** | Creates a new `.collection` file in this location with a minimal table view (see [Collection](Collection)) |
-| **Duplicate** | Creates a copy with a "-copy" suffix |
+| **Duplicate** | Creates a copy with a " copy" suffix (e.g. `note copy.md`) |
 | **Bookmark / Remove Bookmark** | Adds or removes the item from your bookmarks |
 | **Change Icon** | Opens the icon picker to assign a custom icon (see [Custom File Icons](#custom-file-icons) below) |
 | **Copy Path** | Submenu with two options: Copy absolute path or Copy relative path to clipboard |
@@ -80,12 +92,9 @@ Right-clicking a file or folder opens a context menu with the following options:
 
 ## Sorting
 
-Right-click in the file explorer to access sorting options:
+The file tree is sorted alphabetically by name (A-Z). Folders always appear above files.
 
-- **Sort by Name** — Alphabetical order (A-Z).
-- **Sort by Date Modified** — Most recently changed files appear first.
-
-Folders always appear above files regardless of which sort mode is active.
+You can override the default order per note with the `_order` frontmatter field (described below).
 
 ### Custom ordering with `_order`
 
@@ -119,8 +128,6 @@ Folder icons are stored in the folder note's frontmatter using the `_icon` field
 ## Expanding and Collapsing
 
 Click the chevron (▶) or the folder name to expand or collapse a folder.
-
-Use the right-click context menu to collapse all folders at once. This is especially helpful when the tree gets deeply nested and you want a clean starting view.
 
 ## File Count Badges
 

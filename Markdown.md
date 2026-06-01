@@ -116,7 +116,7 @@ Task lists are regular list items with a checkbox at the start:
 - [!] Important
 ```
 
-In live preview mode, you can **click the checkbox** to toggle its state — no need to edit the raw text.
+In live preview mode, you can **click the checkbox** to toggle between unchecked (`[ ]`) and done (`[x]`), with no need to edit the raw text. The extended statuses (`[/]`, `[-]`, `[?]`, `[>]`, `[!]`) are recognized by the Tasks View but do not render a clickable checkbox in the editor; edit the raw character to change them.
 
 Tasks are collected automatically by the **Tasks View**, which gives you a unified list of all tasks across your vault. You can also sync them with external task managers. See [Tasks & Todoist](Tasks-And-Todoist) for details.
 
@@ -166,7 +166,7 @@ Wrap a URL or email in angle brackets for a quick link:
 
 ### Bare URL detection
 
-Plain URLs starting with `https://` are automatically detected and rendered as clickable links — no special syntax needed:
+Plain URLs starting with `http://` or `https://` are automatically detected and rendered as clickable links — no special syntax needed:
 
 ```
 Visit https://www.google.com for more info.
@@ -212,6 +212,29 @@ Like reference-style links, you can define the URL separately:
 
 > [!TIP]
 > Create an `assets/` or `attachments/` folder in your vault to keep images organized separately from your notes.
+
+### Audio and video players
+
+Kokobrain renders inline `<audio>` and `<video>` HTML blocks as a playable media player in live preview. The opening tag can be indented. Both a single-line form and a multi-line form (using a `<source>` child) are recognized:
+
+```
+<audio src="https://example.com/clip.mp3"></audio>
+
+<video src="https://example.com/clip.mp4"></video>
+```
+
+```
+<audio>
+	<source src="https://example.com/clip.mp3">
+</audio>
+```
+
+- The only attribute that is read is `src` (either `src="..."` or `src='...'`). In the multi-line form, the `src` can come from the opening tag or from a `<source>` line.
+- Players always render with playback controls, regardless of which attributes you write in the tag.
+- A block with no `src` is left as plain text and is not turned into a player.
+- Reliable sources are `http://` and `https://` URLs. `file://` URLs are not loaded for audio and video.
+
+The player only appears in live preview. When your cursor is inside the block, the raw HTML is shown so you can edit it.
 
 ---
 

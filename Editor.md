@@ -75,7 +75,7 @@ For Canvas, Collection, and Kanban files, a toggle button in the bottom-right le
 
 In both editor modes, you can navigate to linked notes:
 
-- **Source mode**: Hold **Cmd** and click a `[[wikilink]]`
+- **Source mode**: Click the underlined link text inside a `[[wikilink]]`
 - **Live preview**: Just click the rendered link
 
 If the linked note doesn't exist, Kokobrain will create it for you. Learn more in [Wikilinks & References](Wikilinks).
@@ -97,11 +97,11 @@ If you close a tab with unsaved changes, a confirmation dialog asks whether to d
 
 Beyond basic text editing, the markdown editor supports several advanced features:
 
-- **Multiple cursors** — Hold `Option` and click to place additional cursors. All cursors edit simultaneously.
-- **Rectangular selection** — Hold `Ctrl+Shift` and drag to select a rectangular region.
+- **Multiple cursors** — Hold `Cmd` and click to place additional cursors. All cursors edit simultaneously.
+- **Rectangular selection** — Hold `Option` and drag to select a rectangular region.
 - **Tab indentation** — Press `Tab` to indent, `Shift+Tab` to dedent.
 - **Bracket matching** — Matching brackets are highlighted when the cursor is adjacent to one.
-- **Paste as table** — Pasting TSV or Excel data from the clipboard automatically converts it into a Markdown pipe table.
+- **Paste as table** (Live Preview only) — Pasting TSV or Excel data from the clipboard automatically converts it into a Markdown pipe table.
 
 ## Status Bar
 
@@ -109,16 +109,26 @@ At the bottom of the window, the status bar shows contextual information about y
 
 **Left side:**
 - **Search index stats** — shows "N notes indexed" after indexing completes, or progress while indexing
-- **Semantic index status** — shows "Indexed (N chunks)", "Not indexed", or "Loading model..." per-file when semantic search is enabled
+- **Semantic index status** — appears only when semantic search is enabled in Settings. It reflects the current note with one of three states: **Loading model...** while the embedding model is still loading, **Indexed (1 chunk)** or **Indexed (N chunks)** once the note has been embedded (showing how many chunks it produced), or **Not indexed** when the model is ready but this note has no chunks yet
 
 **Right side:**
-- **Save status** — "Modified" (yellow) when you have unsaved changes, or "Saved"
-- **Cursor position** — current line and column (Ln/Col)
+- **Save status** — "Modified" when you have unsaved changes, or "Saved"
 - **Word count** — three metrics (YAML frontmatter is excluded from counts, only shown for markdown files):
   - **Word count**: total number of words in the note
   - **Character count**: total number of characters
   - **Reading time**: estimated reading time based on 200 words per minute (minimum 1 minute)
-- **Editor mode** — current mode (Source or Live Preview)
+
+## Zoom
+
+You can scale the entire interface up or down. Zoom affects the whole UI, not just the editor text.
+
+- **Zoom in**: `Cmd+=` (or `Cmd+Shift+=`)
+- **Zoom out**: `Cmd+-`
+- **Reset to 100%**: `Cmd+0`
+
+Zoom steps through 11 fixed levels from 50% to 200% (the default is 100%). Each press moves one level up or down.
+
+See [Keyboard Shortcuts](Keyboard-Shortcuts) for the full shortcut list.
 
 ## Right-Click in the Editor
 

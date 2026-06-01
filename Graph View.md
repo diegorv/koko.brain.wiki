@@ -48,9 +48,16 @@ The controls panel lets you narrow down what the graph displays:
 | **Filter by folder** | Show only notes in specific folders |
 | **Filter by search** | Text filter on note names |
 | **Show orphans** | Toggle to hide notes with no incoming or outgoing wikilinks |
-| **Show arrows** | Display directional arrows on edges (bidirectional arrows for mutual links) |
 
 Filters work in all modes and can be combined to focus on exactly the subset of notes you care about.
+
+## Display
+
+A separate **Display** panel controls how edges are drawn:
+
+| Control | Description |
+|---------|-------------|
+| **Arrows** | Toggle directional arrows on edges (bidirectional arrows for mutual links) |
 
 The controls panel also includes **Zoom In / Zoom Out** buttons and a **Close** button.
 
@@ -70,7 +77,7 @@ The bottom-right corner of the graph displays a summary: **"N notes · M links"*
 > Use the graph view to discover orphan notes — notes with no links in or out. These may need to be connected to your knowledge base, or they may be candidates for deletion.
 
 > [!TIP]
-> If the graph feels crowded, switch to Local Mode (`Cmd+G` while a note is open) to see only the immediate neighborhood of your current note.
+> If the graph feels crowded, switch to Local Mode (the target button in the controls panel, with a note open) to see only the immediate neighborhood of your current note.
 
 ---
 
