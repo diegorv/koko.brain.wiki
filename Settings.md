@@ -144,6 +144,7 @@ See [Quick Capture & Templates](Quick-Notes-And-Templates) for details.
 |---------|-------------|---------|
 | **Explicit Organization** | New notes start unorganized and appear in the Inbox | Disabled |
 | **Show Untyped Notes** | Show notes without a type in an "Untyped" section at the bottom of the type sidebar | Disabled |
+| **Base folder** (`typesBaseFolder`) | Vault-relative folder prepended to each type's own `_folder` when creating typed notes. New notes go to `base folder / type folder / note`. Empty = vault root. | Empty (vault root) |
 
 See [Types & Relationships](Types-And-Relationships) for details.
 
