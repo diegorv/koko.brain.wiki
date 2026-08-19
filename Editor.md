@@ -64,7 +64,6 @@ Different file types open with different editors:
 | `.kanban` | Kanban board | Drag-and-drop board (see [Kanban](Kanban)) |
 | Tasks (virtual) | Tasks view | Aggregated tasks from all notes (see [Tasks](Tasks-And-Todoist)) |
 | Graph (virtual) | Graph view | Knowledge graph visualization (see [Graph View](Graph-View)) |
-
 | Tags (virtual) | Tags view | All tags across your vault with counts |
 
 "Virtual" tabs don't correspond to a file on disk — they are generated views.
