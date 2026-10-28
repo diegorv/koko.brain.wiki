@@ -45,6 +45,7 @@ After that, explore any topic that interests you.
 | 24 | [Meta-Bind](Meta-Bind) | Interactive inline inputs and action buttons that read/write frontmatter |
 | 25 | [Types & Relationships](Types-And-Relationships) | Note types, semantic relationships, lifecycle workflow, type sidebar |
 | 26 | [Theming](Theming) | Color themes, region layout, CSS variables, creating custom themes |
+| 27 | [Calendar](Calendar) | Calendar tab: day/week/month views of Event notes, creating and moving events, the event note schema |
 
 ## Embedded Local Files (`file://` images)
 
