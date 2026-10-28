@@ -59,7 +59,7 @@ A complete reference of all keyboard shortcuts in Kokobrain.
 
 ## Calendar
 
-These work while the [Calendar tab](Calendar) has focus, not while you type in a field or while the event dialog is open.
+These work while the [Calendar tab](Calendar) has focus, not while you type in a field or while a dialog is open.
 
 | Shortcut | Action |
 |----------|--------|
@@ -71,6 +71,7 @@ These work while the [Calendar tab](Calendar) has focus, not while you type in a
 | `Escape` | Close the event popover, or cancel a drag |
 | `Cmd+Z` | Undo the last calendar change |
 | `Cmd+Shift+Z` / `Ctrl+Y` | Redo |
+| `?` | Show the Calendar shortcuts |
 
 ## Editor (In-Editor)
 

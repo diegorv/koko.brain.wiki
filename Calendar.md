@@ -19,7 +19,7 @@ The Calendar opens as a tab in the editor area, next to your notes. Only one Cal
 
 ## Views and Navigation
 
-The header holds **Today**, the previous / next arrows and the **D / W / M** switch:
+The header holds **Today**, the previous / next arrows, the **Keyboard shortcuts** button (it opens the list of the shortcuts below, as `?` does) and the **D / W / M** switch:
 
 - **Day** shows one day on a 24-hour time grid.
 - **Week** shows seven days on the time grid (five when **Show weekends** is off).
@@ -173,7 +173,7 @@ The Command Palette has **Calendar: Undo** and **Calendar: Redo** too.
 
 ## Calendar Keyboard Shortcuts
 
-These work while the Calendar tab has focus, not while you type in a field or while the event dialog is open.
+These work while the Calendar tab has focus, not while you type in a field or while a dialog is open.
 
 | Key | Action |
 |-----|--------|
@@ -184,6 +184,7 @@ These work while the Calendar tab has focus, not while you type in a field or wh
 | `Delete` / `Backspace` | Delete the event in the open popover, or the focused event |
 | `Escape` | Close the event popover, or cancel a drag |
 | `Cmd+Z` / `Cmd+Shift+Z` / `Ctrl+Y` | Undo / redo |
+| `?` | Show these shortcuts |
 
 `Cmd+Shift+C` opens and closes the Calendar from anywhere. See [Keyboard Shortcuts](Keyboard-Shortcuts).
 
