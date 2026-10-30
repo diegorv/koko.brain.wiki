@@ -35,7 +35,7 @@ tags:
 ## Meeting file list:
 ```queryjs
 // Not scoped to this note's folder: lists today's meetings that link here, and meeting notes live in other folders.
-await kb.view("_system/queryjs/meeting-list")
+await kb.view("__system/queryjs/meeting-list")
 ```
 -----
 -----
@@ -137,12 +137,12 @@ tags:
 ### Satisfaction
 ```queryjs
 // Not scoped to this note's folder: reads this month's weekly notes, which Periodic Notes files in other folders.
-kb.view("_system/queryjs/monthly-satisfaction-chart")
+kb.view("__system/queryjs/monthly-satisfaction-chart")
 ```
 
 ### Practices
 ```queryjs
-kb.view("_system/queryjs/monthly-practices-chart")
+kb.view("__system/queryjs/monthly-practices-chart")
 ```
 
 ## Life Check-in
@@ -299,12 +299,12 @@ tags:
 ### Satisfaction
 ```queryjs
 // Not scoped to this note's folder: reads this quarter's monthly notes, which Periodic Notes files in other folders.
-kb.view("_system/queryjs/quarterly-satisfaction-chart")
+kb.view("__system/queryjs/quarterly-satisfaction-chart")
 ```
 
 ### Practices
 ```queryjs
-kb.view("_system/queryjs/quarterly-practices-chart")
+kb.view("__system/queryjs/quarterly-practices-chart")
 ```
 
 ## Life Check-in
@@ -459,12 +459,12 @@ tags:
 ### Wellness
 ```queryjs
 // Not scoped to this note's folder: reads this week's daily notes, which Periodic Notes files in other folders.
-kb.view("_system/queryjs/weekly-wellness-chart")
+kb.view("__system/queryjs/weekly-wellness-chart")
 ```
 
 ### Habits
 ```queryjs
-kb.view("_system/queryjs/weekly-habits-chart")
+kb.view("__system/queryjs/weekly-habits-chart")
 ```
 
 ## Life Check-in
@@ -591,24 +591,24 @@ tags:
 ### Satisfaction
 ```queryjs
 // Not scoped to this note's folder: reads this year's quarterly notes, which Periodic Notes files in other folders.
-kb.view("_system/queryjs/yearly-satisfaction-by-quarter")
+kb.view("__system/queryjs/yearly-satisfaction-by-quarter")
 ```
 
 ### Practices
 ```queryjs
-kb.view("_system/queryjs/yearly-practices-by-quarter")
+kb.view("__system/queryjs/yearly-practices-by-quarter")
 ```
 
 ## Charts — By Month
 
 ### Satisfaction
 ```queryjs
-kb.view("_system/queryjs/yearly-satisfaction-by-month")
+kb.view("__system/queryjs/yearly-satisfaction-by-month")
 ```
 
 ### Practices
 ```queryjs
-kb.view("_system/queryjs/yearly-practices-by-month")
+kb.view("__system/queryjs/yearly-practices-by-month")
 ```
 
 ## Life Check-in
