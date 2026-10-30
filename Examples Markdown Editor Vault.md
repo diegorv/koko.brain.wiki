@@ -2913,7 +2913,9 @@ ESPERADO:
 
 %%
 COMO TESTAR:
-- Abra a vault "base-exemplos/" junto com este arquivo para ter notas com frontmatter
+- Every block reads only notes in this folder (filter `file.folder.contains("/markdown-editor-vault")`), so it lists the same notes whether this folder is its own vault or nested in a large one
+- The expected results below assume the data notes from `collection-features/` (bug-*, projeto-*, meeting-*): copy that folder into this one; without it most tables are empty
+- Renaming this folder breaks the filter (a collection filter cannot refer to the note's own folder)
 - Verifique que blocos collection sao renderizados como tabelas interativas
 - Verifique loading state e error state
 - Teste click em linhas para abrir notas
@@ -2924,6 +2926,7 @@ COMO TESTAR:
 ## 1. Query Basica (Todas as Notas)
 
 ```collection
+filters: 'file.folder.contains("/markdown-editor-vault")'
 views:
   - type: table
     name: All Notes
@@ -2936,7 +2939,7 @@ views:
 
 %%
 ESPERADO:
-- Cursor fora: tabela interativa com as notas do vault, limitada a 50 linhas
+- Cursor fora: tabela interativa com as notas desta pasta, limitada a 50 linhas
 - Header mostra "All Notes (N)" com a contagem total
 - Com mais de 50 notas: rodape "Showing 50 of N" abaixo da tabela
 - Colunas: file.name, status, priority, tags
@@ -2948,7 +2951,10 @@ ESPERADO:
 ## 2. Filtro Simples (status == active)
 
 ```collection
-filters: "status == 'active'"
+filters:
+  and:
+    - 'file.folder.contains("/markdown-editor-vault")'
+    - "status == 'active'"
 views:
   - type: table
     name: Active Items
@@ -2968,7 +2974,10 @@ ESPERADO:
 ## 3. Filtro com Tag
 
 ```collection
-filters: "file.hasTag('bug')"
+filters:
+  and:
+    - 'file.folder.contains("/markdown-editor-vault")'
+    - "file.hasTag('bug')"
 views:
   - type: table
     name: Bugs
@@ -2990,6 +2999,7 @@ ESPERADO:
 ```collection
 filters:
   and:
+    - 'file.folder.contains("/markdown-editor-vault")'
     - "status == 'active'"
     - "priority == 'high'"
 views:
@@ -3011,9 +3021,11 @@ ESPERADO:
 
 ```collection
 filters:
-  or:
-    - "file.hasTag('bug')"
-    - "file.hasTag('meeting')"
+  and:
+    - 'file.folder.contains("/markdown-editor-vault")'
+    - or:
+        - "file.hasTag('bug')"
+        - "file.hasTag('meeting')"
 views:
   - type: table
     name: Bugs & Meetings
@@ -3032,8 +3044,10 @@ ESPERADO:
 
 ```collection
 filters:
-  not:
-    - "file.hasTag('pessoal')"
+  and:
+    - 'file.folder.contains("/markdown-editor-vault")'
+    - not:
+        - "file.hasTag('pessoal')"
 views:
   - type: table
     name: Work Only
@@ -3051,7 +3065,10 @@ ESPERADO:
 ## 7. Filtro com Expressao Numerica
 
 ```collection
-filters: "progress > 50"
+filters:
+  and:
+    - 'file.folder.contains("/markdown-editor-vault")'
+    - "progress > 50"
 views:
   - type: table
     name: More Than Half Done
@@ -3069,6 +3086,7 @@ ESPERADO:
 ## 8. Sort Simples (A-Z)
 
 ```collection
+filters: 'file.folder.contains("/markdown-editor-vault")'
 views:
   - type: table
     name: Alphabetical
@@ -3088,6 +3106,7 @@ ESPERADO:
 ## 9. Sort Multiplo
 
 ```collection
+filters: 'file.folder.contains("/markdown-editor-vault")'
 views:
   - type: table
     name: Status + Priority
@@ -3110,6 +3129,7 @@ ESPERADO:
 ## 10. Limit
 
 ```collection
+filters: 'file.folder.contains("/markdown-editor-vault")'
 views:
   - type: table
     name: Top 3
@@ -3131,7 +3151,10 @@ ESPERADO:
 ## 11. Formula (Campo Calculado)
 
 ```collection
-filters: "progress != null"
+filters:
+  and:
+    - 'file.folder.contains("/markdown-editor-vault")'
+    - "progress != null"
 formulas:
   remaining: "100 - progress"
 views:
@@ -3156,6 +3179,7 @@ ESPERADO:
 ## 12. Formula Condicional (if)
 
 ```collection
+filters: 'file.folder.contains("/markdown-editor-vault")'
 formulas:
   statusLabel: "if(status == 'completed', 'Done', if(status == 'active', 'In Progress', 'Other'))"
 views:
@@ -3181,6 +3205,7 @@ ESPERADO:
 ## 13. Display Names (Colunas Renomeadas)
 
 ```collection
+filters: 'file.folder.contains("/markdown-editor-vault")'
 views:
   - type: table
     name: Custom Names
@@ -3212,7 +3237,10 @@ ESPERADO:
 ## 14. View Filter (Filtro global + filtro da view)
 
 ```collection
-filters: "status != 'backlog'"
+filters:
+  and:
+    - 'file.folder.contains("/markdown-editor-vault")'
+    - "status != 'backlog'"
 views:
   - type: table
     name: Active Non-Bugs
@@ -3233,6 +3261,7 @@ ESPERADO:
 ## 15. Metadados de Arquivo
 
 ```collection
+filters: 'file.folder.contains("/markdown-editor-vault")'
 views:
   - type: table
     name: File Info
@@ -3299,7 +3328,10 @@ ESPERADO:
 ## 20. Filtro Sem Resultados
 
 ```collection
-filters: "file.hasTag('tag-que-nao-existe')"
+filters:
+  and:
+    - 'file.folder.contains("/markdown-editor-vault")'
+    - "file.hasTag('tag-que-nao-existe')"
 views:
   - type: table
     name: Empty
@@ -3595,7 +3627,8 @@ Fim do teste de stress. Se voce chegou ate aqui sem bugs, o editor esta solido!
 
 %%
 COMO TESTAR:
-- Abra a vault "collection-examples/" junto com este arquivo para ter notas com frontmatter
+- Every block reads only notes in this folder and its subfolders (`` kb.pages(`"${kb.current().file.folder}"`) ``), so it lists the same notes whether this folder is its own vault or nested in a large one
+- Sections with tags or frontmatter (#projeto, #type/project, status) expect the data notes from `collection-features/` and `queryjs-features/`: copy both folders into this one
 - Cada bloco ```queryjs deve renderizar resultado inline quando cursor esta fora
 - Cursor DENTRO do bloco: mostra JavaScript raw
 - Cursor FORA do bloco: mostra output renderizado
@@ -3605,12 +3638,12 @@ COMO TESTAR:
 ## 1. Lista Simples de Todas as Notas
 
 ```queryjs
-kb.list(kb.pages().file.link)
+kb.list(kb.pages(`"${kb.current().file.folder}"`).file.link)
 ```
 
 %%
 ESPERADO:
-- Lista <ul> com links clicaveis para cada nota no vault
+- Lista <ul> com links clicaveis para cada nota desta pasta
 - Links em cor de wikilink, com underline
 - Click no link abre a nota no editor
 - Proxy property access: .file.link mapeia automaticamente
@@ -3619,7 +3652,7 @@ ESPERADO:
 ## 2. Lista com Limite
 
 ```queryjs
-kb.list(kb.pages().limit(3).file.link)
+kb.list(kb.pages(`"${kb.current().file.folder}"`).limit(3).file.link)
 ```
 
 %%
@@ -3631,7 +3664,7 @@ ESPERADO:
 ## 3. Filtro por Tag
 
 ```queryjs
-const pages = kb.pages("#projeto")
+const pages = kb.pages(`"${kb.current().file.folder}"`).whereTag('projeto')
 kb.header(3, `Projetos (${pages.length})`)
 kb.list(pages.file.link)
 ```
@@ -3646,12 +3679,12 @@ ESPERADO:
 ## 4. Filtro por Pasta
 
 ```queryjs
-kb.list(kb.pages('"collection-examples"').file.link)
+kb.list(kb.pages(`"${kb.current().file.folder}/collection-features"`).file.link)
 ```
 
 %%
 ESPERADO:
-- Apenas notas dentro da pasta collection-examples (ou subpastas)
+- Apenas notas dentro da subpasta collection-features desta pasta (ou subpastas)
 %%
 
 ## 5. Pagina Atual (kb.current)
@@ -3677,7 +3710,7 @@ ESPERADO:
 ## 6. Tabela com Headers e Rows
 
 ```queryjs
-const pages = kb.pages().limit(5)
+const pages = kb.pages(`"${kb.current().file.folder}"`).limit(5)
 kb.table(
     ["Nome", "Pasta", "Tags"],
     pages.map(p => [
@@ -3699,7 +3732,7 @@ ESPERADO:
 ## 7. Propriedades do Frontmatter
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.status !== undefined)
 kb.table(
     ["Nota", "Status", "Priority"],
@@ -3717,7 +3750,7 @@ ESPERADO:
 ## 8. DataArray Chaining (where + sort + limit)
 
 ```queryjs
-const result = kb.pages()
+const result = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.file.tags.length > 0)
     .sort(p => p.file.basename)
     .limit(5)
@@ -3794,7 +3827,7 @@ ESPERADO:
 ## 11b. Tasks de Paginas (file.tasks)
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.file.tasks.length > 0)
 
 kb.header(3, `Notas com tasks (${pages.length})`)
@@ -3812,10 +3845,10 @@ ESPERADO:
 - Notas sem tasks NAO aparecem
 %%
 
-## 11c. Tasks Pendentes de Todo o Vault
+## 11c. Tasks Pendentes desta Pasta
 
 ```queryjs
-const allTasks = kb.pages().file.tasks
+const allTasks = kb.pages(`"${kb.current().file.folder}"`).file.tasks
     .where(t => !t.completed)
 
 kb.header(3, `Pendentes (${allTasks.length})`)
@@ -3824,7 +3857,7 @@ kb.taskList(allTasks)
 
 %%
 ESPERADO:
-- Lista flat de TODAS as tasks nao completadas do vault
+- Lista flat de TODAS as tasks nao completadas desta pasta
 - Header h3 com contagem total de pendentes
 - Nenhuma task marcada como completed deve aparecer
 %%
@@ -3832,7 +3865,7 @@ ESPERADO:
 ## 11d. Tasks por Projeto
 
 ```queryjs
-const projetos = kb.pages("#type/project")
+const projetos = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/project')
     .where(p => p.file.tasks.length > 0)
 
 for (const p of projetos) {
@@ -3853,7 +3886,7 @@ ESPERADO:
 ## 11e. Resumo de Tasks em Tabela
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.file.tasks.length > 0)
     .sort(p => p.file.tasks.filter(t => !t.completed).length, 'desc')
 
@@ -3941,7 +3974,7 @@ ESPERADO:
 ## 16. GroupBy
 
 ```queryjs
-const grouped = kb.pages()
+const grouped = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.status !== undefined)
     .groupBy(p => p.status)
 
@@ -4016,7 +4049,7 @@ ESPERADO:
 ## 20. Proxy Deep Access Complexo
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
 const basenames = pages.file.basename
 const tags = pages.file.tags
 
@@ -4072,8 +4105,10 @@ ESPERADO:
 
 %%
 COMO TESTAR:
-- Copie todo o conteudo de queryjs-examples/ para a raiz do vault
+- Every block reads only notes in this folder and its subfolders (`` kb.pages(`"${kb.current().file.folder}"`) ``), so it lists the same notes whether this folder is its own vault or nested in a large one
+- Copy the `queryjs-features/` folder into this one (the blocks only read this folder)
 - Isso inclui: daily notes, meeting notes, weekly note, project notes, e a pasta __system/
+- Sections 3 and 5 load their kb.view() script from `__system/queryjs/` at the vault root: a script path cannot be relative to the note (see help/examples/SCOPING.md), so copy that folder to the vault root for them
 - Abra ESTE arquivo no vault
 - Os blocos queryjs devem renderizar resultados inline
 %%
@@ -4092,7 +4127,7 @@ Aqui testamos o script inline para validar que a API funciona:
 
 ```queryjs
 // Versao simplificada do meeting-list usando whereTag()
-const meetings = kb.pages().whereTag('type/meeting')
+const meetings = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/meeting')
 
 kb.header(3, `Todas as reunioes (${meetings.length})`)
 kb.list(meetings.file.link)
@@ -4102,7 +4137,7 @@ kb.list(meetings.file.link)
 ESPERADO:
 - Header h3 "Todas as reunioes (N)"
 - Lista com links clicaveis para meeting-standup-feb13, meeting-retro-feb13, meeting-planning-feb10
-- 3 meetings no total (se todos os exemplos estao no vault)
+- 3 meetings no total (se todos os exemplos estao nesta pasta)
 %%
 
 ## 2. Meeting List Completo (inline) — Filtro por data
@@ -4110,7 +4145,7 @@ ESPERADO:
 ```queryjs
 const targetDate = kb.date("2026-02-13");
 
-const resultado = kb.pages()
+const resultado = kb.pages(`"${kb.current().file.folder}"`)
     .whereTag('type/meeting')
     .whereDate('created', targetDate, targetDate);
 
@@ -4170,7 +4205,7 @@ const fields = [
 // getDaysInRange replaces manual loop
 const diasSemana = kb.getDaysInRange(weekStart, weekEnd);
 
-const allDaily = kb.pages('#type/journal/daily');
+const allDaily = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/journal/daily');
 
 kb.paragraph(`Encontrados ${allDaily.length} daily notes com tag type/journal/daily`)
 
@@ -4281,7 +4316,7 @@ ESPERADO:
 ## 7. DataArray — Proxy e Chaining
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
 
 kb.header(3, "DataArray Proxy e Chaining")
 kb.paragraph(`Total de paginas: ${pages.length}`)
@@ -4295,7 +4330,7 @@ const allTags = pages.file.tags.distinct()
 kb.paragraph(`Tags unicas: ${allTags.join(", ")}`)
 
 // Chaining complexo
-const projectPages = kb.pages('#type/project')
+const projectPages = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/project')
     .sort(p => p.priority)
     .limit(5)
 
@@ -4308,9 +4343,9 @@ kb.table(
 
 %%
 ESPERADO:
-- Total de paginas: numero com todas as notas no vault
+- Total de paginas: numero com todas as notas desta pasta
 - Basenames: lista separada por virgula com todos os nomes
-- Tags unicas: lista sem duplicatas de todas as tags do vault
+- Tags unicas: lista sem duplicatas de todas as tags desta pasta
 - Tabela de projetos ordenada por prioridade
   - project-kokobrain (priority: 1, status: active)
   - project-garden (priority: 3, status: planning)
@@ -4319,7 +4354,7 @@ ESPERADO:
 ## 8. Projetos Ativos — Filtro por Frontmatter
 
 ```queryjs
-const ativos = kb.pages()
+const ativos = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.status === "active")
 
 kb.header(3, `Projetos Ativos (${ativos.length})`)
@@ -4353,7 +4388,7 @@ ESPERADO:
 ## 9. GroupBy — Notas Agrupadas por Tag
 
 ```queryjs
-const meetings = kb.pages('#type/meeting')
+const meetings = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/meeting')
 const grouped = meetings.groupBy(p => {
     const teamTag = p.file.tags.find(t => t.startsWith('team/'))
     return teamTag ? teamTag.replace('team/', '') : 'sem-time'
@@ -4376,7 +4411,7 @@ ESPERADO:
 
 ```queryjs
 // Busca o daily de 13/02 que tem links para meetings
-const daily13 = kb.pages()
+const daily13 = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.file.basename === "daily-2026-02-13")
     .first()
 
@@ -4397,7 +4432,7 @@ if (daily13) {
         kb.paragraph("Nenhum inlink encontrado")
     }
 } else {
-    kb.paragraph("daily-2026-02-13 nao encontrado no vault")
+    kb.paragraph("daily-2026-02-13 nao encontrado nesta pasta")
 }
 ```
 
@@ -4418,17 +4453,18 @@ ESPERADO:
 
 %%
 COMO TESTAR:
-- Copie o conteudo de queryjs-examples/ para a raiz do vault
+- Every block reads only notes in this folder and its subfolders (`` kb.pages(`"${kb.current().file.folder}"`) ``), so it lists the same notes whether this folder is its own vault or nested in a large one
+- Copy the `queryjs-features/` folder into this one (the blocks only read this folder)
 - Abra ESTE arquivo no vault
 - Os blocos queryjs devem renderizar resultados inline
 %%
 
 ---
 
-## 1. Dashboard — Resumo do Vault (kb.ui.cards)
+## 1. Dashboard — Resumo desta Pasta (kb.ui.cards)
 
 ```queryjs
-const all = kb.pages()
+const all = kb.pages(`"${kb.current().file.folder}"`)
 const withTags = all.where(p => p.file.tags.length > 0)
 const withStatus = all.where(p => p.status !== undefined)
 
@@ -4452,7 +4488,7 @@ ESPERADO:
 ## 2. Statistics — Aggregations (sum, avg, min, max, stats)
 
 ```queryjs
-const dailies = kb.pages('#type/journal/daily')
+const dailies = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/journal/daily')
 
 if (dailies.length === 0) {
     kb.paragraph("Nenhum daily note encontrado com tag type/journal/daily")
@@ -4489,7 +4525,7 @@ ESPERADO:
 ## 3. Progress Bars — kb.ui.table + kb.ui.progressBar
 
 ```queryjs
-const dailies = kb.pages('#type/journal/daily')
+const dailies = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/journal/daily')
     .where(p => p.life_track_sleep_quality !== undefined)
     .sort(p => p.file.basename)
 
@@ -4528,7 +4564,7 @@ ESPERADO:
 ## 4. Status Cards — kb.ui.statusCards
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.status !== undefined)
 
 kb.header(3, `All Items by Status (${pages.length})`)
@@ -4553,7 +4589,7 @@ ESPERADO:
 ## 5. DataArray Advanced Methods
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
 
 kb.header(3, "DataArray Method Tests")
 
@@ -4590,7 +4626,7 @@ kb.paragraph(`includes(first page): ${pages.includes(firstPage)}`)
 %%
 ESPERADO:
 - some() have tags: true (pelo menos uma nota tem tags)
-- every() have tags: depende do vault
+- every() have tags: depende das notas desta pasta
 - none() have empty name: true
 - find/findIndex: encontra uma nota com "project" no nome
 - flatMap: conta total de tags de todas as notas
@@ -4646,7 +4682,7 @@ ESPERADO:
 ## 7. Timeline — kb.ui.timeline
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.created !== undefined)
     .sort(p => {
         const c = p.created
@@ -4683,7 +4719,7 @@ ESPERADO:
 ## 8. Heatmap — kb.ui.heatmap
 
 ```queryjs
-const dailies = kb.pages('#type/journal/daily')
+const dailies = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/journal/daily')
     .where(p => p.created !== undefined)
     .sort(p => p.created)
 
@@ -4725,7 +4761,7 @@ if (!current) {
     if (myTags.length === 0) {
         kb.paragraph("This file has no tags — cannot find related notes")
     } else {
-        const related = kb.pages()
+        const related = kb.pages(`"${kb.current().file.folder}"`)
             .where(p => p.file.path !== current.file.path)
             .where(p => p.file.tags.some(t => myTags.includes(t)))
             .sort(p => {
@@ -4762,7 +4798,7 @@ ESPERADO:
 ## 10. Multi-Sort and Reverse
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.created !== undefined)
 
 // Sort ascending by created date
@@ -4806,7 +4842,7 @@ ESPERADO:
 ## 11. Tag Cloud — kb.ui.tagCloud
 
 ```queryjs
-const allTags = kb.pages().file.tags.array().flat()
+const allTags = kb.pages(`"${kb.current().file.folder}"`).file.tags.array().flat()
 
 kb.header(3, `Tag Cloud (${kb.array(allTags).distinct().length} unique tags)`)
 kb.ui.tagCloud(allTags)
@@ -4825,19 +4861,19 @@ ESPERADO:
 
 ```queryjs
 kb.header(3, "Block A: File Count")
-const count = kb.pages().length
-kb.paragraph(`There are ${count} files in this vault.`)
+const count = kb.pages(`"${kb.current().file.folder}"`).length
+kb.paragraph(`There are ${count} files in this folder.`)
 ```
 
 ```queryjs
 kb.header(3, "Block B: Tag Summary")
-const tags = kb.pages().file.tags.distinct()
+const tags = kb.pages(`"${kb.current().file.folder}"`).file.tags.distinct()
 kb.paragraph(`There are ${tags.length} unique tags: ${tags.sort(t => t).join(', ')}`)
 ```
 
 ```queryjs
 kb.header(3, "Block C: Status Summary")
-const statuses = kb.pages()
+const statuses = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.status !== undefined)
     .groupBy(p => p.status)
 
@@ -4896,7 +4932,7 @@ ESPERADO:
 ## 14. Frontmatter Date Auto-Conversion
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.created !== undefined)
     .limit(5)
 
@@ -4955,7 +4991,7 @@ ESPERADO:
 ## 16. Aggregate Methods — countBy, reduce, stats
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
 
 kb.header(3, "countBy — Tag Frequency")
 const allTags = pages.flatMap(p => p.file.tags)
@@ -4974,7 +5010,7 @@ kb.table(
 
 kb.header(3, "reduce — Total File Size")
 const totalSize = pages.reduce((acc, p) => acc + p.file.size, 0)
-kb.paragraph(`Total vault size: ${(totalSize / 1024).toFixed(1)} KB across ${pages.length} files`)
+kb.paragraph(`Total folder size: ${(totalSize / 1024).toFixed(1)} KB across ${pages.length} files`)
 
 kb.header(3, "Aggregate with key function")
 const avgSize = pages.avg(p => p.file.size)
@@ -4987,7 +5023,7 @@ kb.paragraph(`File sizes → avg: ${avgSize.toFixed(0)} bytes, min: ${minSize}, 
 ESPERADO:
 - Tabela de tags com contagem (journal: N, type/journal/daily: N, etc.)
 - Tabela de status (active: 1, planning: 1)
-- Total vault size em KB
+- Total folder size em KB
 - Avg/min/max file sizes
 - Demonstra countBy(), reduce(), avg(), min(), max() com key functions
 %%
@@ -4995,7 +5031,7 @@ ESPERADO:
 ## 17. Enhanced Tables — kb.ui.table (align, striped, footer, rowStyle)
 
 ```queryjs
-const pages = kb.pages()
+const pages = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.status !== undefined || p.file.tags.length > 0)
 
 kb.header(3, "Styled Table — Alignment + Striping + Footer")
@@ -5049,7 +5085,7 @@ ESPERADO:
 ## 18. Dashboard Completo — Combinando kb.ui + Aggregates
 
 ```queryjs
-const all = kb.pages()
+const all = kb.pages(`"${kb.current().file.folder}"`)
 const dailies = all.where(p => p.file.tags.some(t => t === 'type/journal/daily'))
 const withStatus = all.where(p => p.status !== undefined)
 
@@ -5113,7 +5149,7 @@ ESPERADO:
   2. Status cards com badges (active, planning)
   3. Heatmap de sleep quality (7 quadrados coloridos + legenda)
   4. Tabela com progress bars para sleep/energy/mood
-  5. Tag cloud com todas as tags do vault
+  5. Tag cloud com todas as tags desta pasta
 - Tudo em um unico bloco, mostrando o poder da API combinada
 - Nenhum document.createElement() necessario!
 %%
