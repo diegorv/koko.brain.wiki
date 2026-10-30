@@ -11,7 +11,7 @@ Sample files for the **Queryjs Features** feature.
 // Applies the common task filter + groups-by-file rendering; the caller
 // decides which additional predicate (e.g. recency) to combine.
 //
-// Called via: kb.view('_system/queryjs/_shared-open-tasks', { ... })
+// Called via: kb.view('__system/queryjs/_shared-open-tasks', { ... })
 //
 // Expected `input`:
 //   extraFilter:  (page) => boolean — optional, applied in addition to
@@ -24,7 +24,9 @@ const { extraFilter, emptyMessage } = input;
 const hasOpenTasks = p =>
   p.file.tasks.some(t => !t.completed && t.text.trim() !== "");
 
-let query = kb.pages("#to-list").where(hasOpenTasks);
+let query = kb.pages(`"${kb.current().file.folder}"`)
+  .whereTag("to-list")
+  .where(hasOpenTasks);
 if (typeof extraFilter === 'function') {
   query = query.where(extraFilter);
 }
@@ -60,7 +62,7 @@ for (const p of pages) {
 // Shared radar chart + averages table for "periodic" journal notes
 // (month / quarter / year rolling up weekly / monthly / quarterly children).
 //
-// Called via: kb.view('_system/queryjs/_shared-period-radar', { ... })
+// Called via: kb.view('__system/queryjs/_shared-period-radar', { ... })
 //
 // Expected `input`:
 //   fields:       Array<{ key: string, label: string }>
@@ -95,7 +97,8 @@ if (!base) {
   return;
 }
 
-const notes = kb.pages(`#${tag}`)
+const notes = kb.pages(`"${current.file.folder}"`)
+  .whereTag(tag)
   .whereDate('created', base.startOf(periodType), base.endOf(periodType))
   .sort(p => p.created, 'asc')
   .array();
@@ -145,7 +148,7 @@ kb.table(
 // Aggregates #type/journal/daily notes for the week of the current note,
 // mapping each day Mon..Sun positionally.
 //
-// Called via: kb.view('_system/queryjs/_shared-weekly-radar', { ... })
+// Called via: kb.view('__system/queryjs/_shared-weekly-radar', { ... })
 //
 // Expected `input`:
 //   fields:       Array<{ key: string, label: string }>
@@ -181,7 +184,8 @@ const dayColors = [
 ];
 const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-const noteByDay = kb.pages('#type/journal/daily')
+const noteByDay = kb.pages(`"${current.file.folder}"`)
+  .whereTag('type/journal/daily')
   .whereDate('created', weekStart, weekEnd)
   .byDate('created', daysArr);
 
@@ -246,7 +250,7 @@ const linkSet = new Set(
 	inlinks.map(l => l.path.split("/").pop().replace(".md", ""))
 );
 
-const resultado = kb.pages()
+const resultado = kb.pages(`"${current.file.folder}"`)
 	.whereTag('type/meeting')
 	.whereDate('created', dataAtual, dataAtual)
 	.where(p => linkSet.has(p.file.basename))
@@ -281,7 +285,7 @@ if (resultado.length === 0) {
 
 ```javascript
 // Monthly Practices Chart — weekly practices for the month
-await kb.view('_system/queryjs/_shared-period-radar', {
+await kb.view('__system/queryjs/_shared-period-radar', {
   fields: [
     { key: 'practice_exercise', label: 'Exercise' },
     { key: 'practice_eating', label: 'Eating' },
@@ -320,7 +324,7 @@ await kb.view('_system/queryjs/_shared-period-radar', {
 
 ```javascript
 // Monthly Satisfaction Chart — weekly life satisfaction for the month
-await kb.view('_system/queryjs/_shared-period-radar', {
+await kb.view('__system/queryjs/_shared-period-radar', {
   fields: [
     { key: 'satisfaction_health', label: 'Health' },
     { key: 'satisfaction_finances', label: 'Finances' },
@@ -366,12 +370,13 @@ const items = [];
 // 1. Hand-built link to a known path (custom display text).
 items.push(kb.fileLink("Inbox/README.md", false, "📥 Inbox README"));
 
-// 2. Look up a specific note (or fall back to a plain string).
+// 2. Link to the current note.
 const current = kb.current();
-if (current) items.push(current.file.link);
+items.push(current.file.link);
 
-// 3. Pages matching a tag, top 5 most recently edited.
-const recentMeetings = kb.pages('#meeting')
+// 3. Pages in this note's folder matching a tag, top 5 most recently edited.
+const recentMeetings = kb.pages(`"${current.file.folder}"`)
+	.whereTag('meeting')
 	.sort(p => -kb.number(p.file.mtime))
 	.slice(0, 5);
 for (const p of recentMeetings) items.push(p.file.link);
@@ -398,7 +403,7 @@ if (readme) {
 
 ```javascript
 // Open Tasks — incomplete tasks from #to-list pages, grouped by file
-await kb.view('_system/queryjs/_shared-open-tasks', {
+await kb.view('__system/queryjs/_shared-open-tasks', {
   emptyMessage: "No open tasks found.",
 });
 
@@ -413,11 +418,12 @@ await kb.view('_system/queryjs/_shared-open-tasks', {
 // `progressBar` returns a *string* (unicode bar), so it composes with
 // kb.ui.table and the regular kb.table render path.
 
-const projects = kb.pages('#project')
+const projects = kb.pages(`"${kb.current().file.folder}"`)
+	.whereTag('project')
 	.sort(p => -kb.number(p.progress));
 
 if (projects.length === 0) {
-	kb.paragraph("No notes tagged #project.");
+	kb.paragraph("No notes tagged #project in this folder.");
 } else {
 	kb.ui.table(
 		["Project", "Status", "Progress"],
@@ -447,11 +453,12 @@ if (projects.length === 0) {
 // Demonstrates kb.ui.statusCards with a custom color map and subtitles
 // pulled from tags.
 
-const projects = kb.pages('#project')
+const projects = kb.pages(`"${kb.current().file.folder}"`)
+	.whereTag('project')
 	.sort(p => p.status || 'zz-unknown');
 
 if (projects.length === 0) {
-	kb.paragraph("No notes tagged #project yet.");
+	kb.paragraph("No notes tagged #project in this folder yet.");
 } else {
 	kb.ui.statusCards(
 		projects.map(p => ({
@@ -479,7 +486,7 @@ if (projects.length === 0) {
 
 ```javascript
 // Quarterly Practices Chart — monthly practices for the quarter
-await kb.view('_system/queryjs/_shared-period-radar', {
+await kb.view('__system/queryjs/_shared-period-radar', {
   fields: [
     { key: 'practice_exercise', label: 'Exercise' },
     { key: 'practice_eating', label: 'Eating' },
@@ -516,7 +523,7 @@ await kb.view('_system/queryjs/_shared-period-radar', {
 
 ```javascript
 // Quarterly Satisfaction Chart — monthly life satisfaction for the quarter
-await kb.view('_system/queryjs/_shared-period-radar', {
+await kb.view('__system/queryjs/_shared-period-radar', {
   fields: [
     { key: 'satisfaction_health', label: 'Health' },
     { key: 'satisfaction_finances', label: 'Finances' },
@@ -550,11 +557,11 @@ await kb.view('_system/queryjs/_shared-period-radar', {
 ## `__system/queryjs/recent-edits-timeline.js`
 
 ```javascript
-// Recent edits — chronological feed grouped by day.
+// Recent edits in this note's folder — chronological feed grouped by day.
 // Demonstrates kb.ui.timeline. Uses the file mtime to date each entry and
 // kb.tryDate to skip entries without a parseable timestamp.
 
-const recent = kb.pages()
+const recent = kb.pages(`"${kb.current().file.folder}"`)
 	.sort(p => -kb.number(p.file.mtime))   // newest first
 	.slice(0, 20)
 	.map(p => {
@@ -588,7 +595,7 @@ if (recent.length === 0) {
 // Recent Open Tasks — incomplete tasks from #to-list pages created in the last 7 days
 const sevenDaysAgo = kb.date().minus({ days: 7 }).ts;
 
-await kb.view('_system/queryjs/_shared-open-tasks', {
+await kb.view('__system/queryjs/_shared-open-tasks', {
   extraFilter: p => p.file.ctime >= sevenDaysAgo,
   emptyMessage: "No open tasks from the last 7 days.",
 });
@@ -600,8 +607,8 @@ await kb.view('_system/queryjs/_shared-open-tasks', {
 ## `__system/queryjs/tag-count.js`
 
 ```javascript
-// Tag Count Table — lists all tags sorted by occurrence count
-const counts = kb.pages()
+// Tag Count Table — lists the tags in this note's folder sorted by occurrence count
+const counts = kb.pages(`"${kb.current().file.folder}"`)
 	.flatMap(p => p.file.tags)
 	.countBy();
 
@@ -625,14 +632,14 @@ if (sorted.length === 0) {
 ## `__system/queryjs/tag-heatmap.js`
 
 ```javascript
-// Tag intensity heatmap — color-scaled grid of every tag in the vault
+// Tag intensity heatmap — color-scaled grid of every tag in this note's folder
 // sized by note count. Demonstrates kb.ui.heatmap (the non-calendar
 // variant). Use the calendar versions (kb.ui.heatmapCalendar /
 // yearlyCalendar) when the axis is dates; use this one for arbitrary
 // categorical data.
 
 const counts = new Map();
-for (const tag of kb.pages().flatMap(p => p.file.tags).array()) {
+for (const tag of kb.pages(`"${kb.current().file.folder}"`).flatMap(p => p.file.tags).array()) {
 	counts.set(tag, (counts.get(tag) ?? 0) + 1);
 }
 
@@ -660,15 +667,15 @@ if (items.length === 0) {
 ## `__system/queryjs/vault-overview-cards.js`
 
 ```javascript
-// Vault overview dashboard — top of every weekly review.
+// Overview dashboard for the notes in this note's folder.
 // Demonstrates kb.ui.cards for at-a-glance metrics with mixed icons and
 // preset color names.
 
-const allPages = kb.pages();
+const allPages = kb.pages(`"${kb.current().file.folder}"`);
 const totalNotes = allPages.length;
 const projects = allPages.whereTag('project').length;
 const meetings = allPages.whereTag('meeting').length;
-const openTasks = allPages.flatMap(p => p.file.tasks.where(t => !t.completed)).length;
+const openTasks = allPages.flatMap(p => p.file.tasks.filter(t => !t.completed)).length;
 const distinctTags = allPages.flatMap(p => p.file.tags).distinct().length;
 
 kb.ui.cards([
@@ -686,19 +693,19 @@ kb.ui.cards([
 ## `__system/queryjs/vault-tag-cloud.js`
 
 ```javascript
-// Tag cloud — every tag in the vault, sized by usage count.
+// Tag cloud — every tag in this note's folder, sized by usage count.
 // Demonstrates kb.ui.tagCloud. Pass either a string[] (it counts for you)
-// or a Map<tag, count> (manual control).
+// or a Record<tag, count> (manual control).
 
 const tagCounts = new Map();
-for (const tag of kb.pages().flatMap(p => p.file.tags).array()) {
+for (const tag of kb.pages(`"${kb.current().file.folder}"`).flatMap(p => p.file.tags).array()) {
 	tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
 }
 
 if (tagCounts.size === 0) {
-	kb.paragraph("No tags in this vault yet.");
+	kb.paragraph("No tags in this folder yet.");
 } else {
-	kb.ui.tagCloud(tagCounts, {
+	kb.ui.tagCloud(Object.fromEntries(tagCounts), {
 		minFontSize: 12,
 		maxFontSize: 30,
 		color: "rgba(124,58,237,0.18)",
@@ -714,7 +721,7 @@ if (tagCounts.size === 0) {
 
 ```javascript
 // Weekly Habits Chart — daily Body & Mind habits (radar + averages)
-await kb.view('_system/queryjs/_shared-weekly-radar', {
+await kb.view('__system/queryjs/_shared-weekly-radar', {
   fields: [
     { key: 'life_track_health_water', label: 'Water' },
     { key: 'life_track_health_meditation', label: 'Meditation' },
@@ -744,7 +751,7 @@ if (!created) {
 const startDate = created.startOf('week');
 const endDate = startDate.plus({ days: 6 });
 
-const resultado = kb.pages()
+const resultado = kb.pages(`"${current.file.folder}"`)
 	.whereTag('type/meeting', 'type/capture-notes')
 	.whereDate('created', startDate, endDate)
 	.sort(p => {
@@ -778,7 +785,7 @@ if (resultado.length === 0) {
 
 ```javascript
 // Weekly Wellness Chart — daily wellness metrics (radar + averages)
-await kb.view('_system/queryjs/_shared-weekly-radar', {
+await kb.view('__system/queryjs/_shared-weekly-radar', {
   fields: [
     { key: 'life_track_sleep_quality', label: 'Sleep' },
     { key: 'life_track_energy', label: 'Energy' },
@@ -800,10 +807,11 @@ await kb.view('_system/queryjs/_shared-weekly-radar', {
 
 ```javascript
 // Yearly Exercise Heatmap — red palette, emoji on high-intensity days
-const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const ref = kb.tryDate(kb.current().created) ?? kb.date();
 const year = ref.year;
 
-const dailies = kb.pages('#type/journal/daily')
+const dailies = kb.pages(`"${kb.current().file.folder}"`)
+  .whereTag('type/journal/daily')
   .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
@@ -840,10 +848,11 @@ kb.ui.heatmapCalendar(
 
 ```javascript
 // Yearly Exercise — Vertical calendar with emoji on intense workout days
-const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const ref = kb.tryDate(kb.current().created) ?? kb.date();
 const year = ref.year;
 
-const dailies = kb.pages('#type/journal/daily')
+const dailies = kb.pages(`"${kb.current().file.folder}"`)
+  .whereTag('type/journal/daily')
   .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
@@ -880,7 +889,7 @@ kb.ui.yearlyCalendar(
 
 ```javascript
 // Yearly Practices by Month — monthly practices for the year
-await kb.view('_system/queryjs/_shared-period-radar', {
+await kb.view('__system/queryjs/_shared-period-radar', {
   fields: [
     { key: 'practice_exercise', label: 'Exercise' },
     { key: 'practice_eating', label: 'Eating' },
@@ -928,7 +937,7 @@ await kb.view('_system/queryjs/_shared-period-radar', {
 // Yearly Practices by Quarter — quarterly practices for the year
 const quarterNames = ['Q1', 'Q2', 'Q3', 'Q4'];
 
-await kb.view('_system/queryjs/_shared-period-radar', {
+await kb.view('__system/queryjs/_shared-period-radar', {
   fields: [
     { key: 'practice_exercise', label: 'Exercise' },
     { key: 'practice_eating', label: 'Eating' },
@@ -966,7 +975,7 @@ await kb.view('_system/queryjs/_shared-period-radar', {
 
 ```javascript
 // Yearly Satisfaction by Month — monthly life satisfaction for the year
-await kb.view('_system/queryjs/_shared-period-radar', {
+await kb.view('__system/queryjs/_shared-period-radar', {
   fields: [
     { key: 'satisfaction_health', label: 'Health' },
     { key: 'satisfaction_finances', label: 'Finances' },
@@ -1012,7 +1021,7 @@ await kb.view('_system/queryjs/_shared-period-radar', {
 // Yearly Satisfaction by Quarter — quarterly life satisfaction for the year
 const quarterNames = ['Q1', 'Q2', 'Q3', 'Q4'];
 
-await kb.view('_system/queryjs/_shared-period-radar', {
+await kb.view('__system/queryjs/_shared-period-radar', {
   fields: [
     { key: 'satisfaction_health', label: 'Health' },
     { key: 'satisfaction_finances', label: 'Finances' },
@@ -1048,10 +1057,11 @@ await kb.view('_system/queryjs/_shared-period-radar', {
 
 ```javascript
 // Yearly Sleep Quality Heatmap — GitHub-style calendar colored by sleep_quality
-const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const ref = kb.tryDate(kb.current().created) ?? kb.date();
 const year = ref.year;
 
-const dailies = kb.pages('#type/journal/daily')
+const dailies = kb.pages(`"${kb.current().file.folder}"`)
+  .whereTag('type/journal/daily')
   .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
@@ -1082,10 +1092,11 @@ kb.ui.heatmapCalendar(
 
 ```javascript
 // Yearly Sleep Quality — Vertical calendar (months as columns, days as rows)
-const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const ref = kb.tryDate(kb.current().created) ?? kb.date();
 const year = ref.year;
 
-const dailies = kb.pages('#type/journal/daily')
+const dailies = kb.pages(`"${kb.current().file.folder}"`)
+  .whereTag('type/journal/daily')
   .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
@@ -1119,10 +1130,11 @@ kb.ui.yearlyCalendar(
 
 ```javascript
 // Yearly Wellness Heatmap — average of all life_track metrics per day
-const ref = kb.tryDate(kb.current()?.created) ?? kb.date();
+const ref = kb.tryDate(kb.current().created) ?? kb.date();
 const year = ref.year;
 
-const dailies = kb.pages('#type/journal/daily')
+const dailies = kb.pages(`"${kb.current().file.folder}"`)
+  .whereTag('type/journal/daily')
   .whereDate('created', ref.startOf('year'), ref.endOf('year'));
 
 if (dailies.length === 0) {
@@ -1413,6 +1425,10 @@ life_track_health_exercices: 3
 
 # Friday 13/02
 
+> Open `queryjs-features/` as its own vault to run the `kb.view()` blocks in this note:
+> `kb.view()` loads a script by its path from the vault root (`__system/queryjs/...`), so
+> nested in another vault they do not load. The queries read only notes in this folder.
+
 Sexta-feira 13! Dia tranquilo, academia leve. Reunioes produtivas.
 
 Reunioes de hoje:
@@ -1422,14 +1438,14 @@ Reunioes de hoje:
 ## Meeting List (via kb.view)
 
 ```queryjs
-await kb.view("Resources/help/examples/queryjs-features/__system/queryjs/meeting-list")
+await kb.view("__system/queryjs/meeting-list")
 ```
 
 ## Meeting List (inline)
 
 ```queryjs
 const tagPrefixo = "type/meeting";
-const meetings = kb.pages()
+const meetings = kb.pages(`"${kb.current().file.folder}"`)
     .where(p => p.file.tags && p.file.tags.some(t => t.includes(tagPrefixo)))
 
 kb.header(3, `Todas as reunioes (${meetings.length})`)
@@ -1500,6 +1516,10 @@ tags: [dashboard]
 ---
 
 # Vault dashboard
+
+> Open `queryjs-features/` as its own vault to run the `kb.view()` blocks in this note:
+> `kb.view()` loads a script by its path from the vault root (`__system/queryjs/...`), so
+> nested in another vault they do not load. The queries read only notes in this folder.
 
 A reusable dashboard that composes the new scripts in `__system/queryjs/`.
 Open this note in Kokobrain to see everything render at once.
@@ -1704,6 +1724,10 @@ tags:
 
 # Semana 07 — 09/02 a 15/02
 
+> Open `queryjs-features/` as its own vault to run the `kb.view()` blocks in this note:
+> `kb.view()` loads a script by its path from the vault root (`__system/queryjs/...`), so
+> nested in another vault they do not load. The queries read only notes in this folder.
+
 ## Objetivos da semana
 - [x] Finalizar QueryJS plugin
 - [x] Revisar PRs pendentes
@@ -1712,13 +1736,13 @@ tags:
 ## Weekly Wellness Chart
 
 ```queryjs
-kb.view("Resources/help/examples/queryjs-features/__system/queryjs/weekly-wellness-chart")
+kb.view("__system/queryjs/weekly-wellness-chart")
 ```
 
 ## Reuniões da semana
 
 ```queryjs
-kb.view("Resources/help/examples/queryjs-features/__system/queryjs/weekly-meeting-list")
+kb.view("__system/queryjs/weekly-meeting-list")
 ```
 
 ## Notas
@@ -1739,28 +1763,32 @@ tags:
 
 # 2026
 
+> Open `queryjs-features/` as its own vault to run the `kb.view()` blocks in this note:
+> `kb.view()` loads a script by its path from the vault root (`__system/queryjs/...`), so
+> nested in another vault they do not load. The queries read only notes in this folder.
+
 ## Sleep Quality Heatmap
 
 ```queryjs
-kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-sleep-heatmap")
+kb.view("__system/queryjs/yearly-sleep-heatmap")
 ```
 
 ## Exercise Heatmap
 
 ```queryjs
-kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-exercise-heatmap")
+kb.view("__system/queryjs/yearly-exercise-heatmap")
 ```
 
 ## Overall Wellness Heatmap
 
 ```queryjs
-kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-wellness-heatmap")
+kb.view("__system/queryjs/yearly-wellness-heatmap")
 ```
 
 ## Heatmap Calendar (inline)
 
 ```queryjs
-const dailies = kb.pages('#type/journal/daily');
+const dailies = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/journal/daily');
 
 kb.ui.heatmapCalendar(
   dailies.map(p => {
@@ -1784,19 +1812,19 @@ kb.ui.heatmapCalendar(
 ## Sleep — Vertical Calendar
 
 ```queryjs
-kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-sleep-vertical")
+kb.view("__system/queryjs/yearly-sleep-vertical")
 ```
 
 ## Exercise — Vertical Calendar
 
 ```queryjs
-kb.view("Resources/help/examples/queryjs-features/__system/queryjs/yearly-exercise-vertical")
+kb.view("__system/queryjs/yearly-exercise-vertical")
 ```
 
 ## Yearly Calendar (inline)
 
 ```queryjs
-const dailies = kb.pages('#type/journal/daily');
+const dailies = kb.pages(`"${kb.current().file.folder}"`).whereTag('type/journal/daily');
 
 kb.ui.yearlyCalendar(
   dailies.map(p => {
