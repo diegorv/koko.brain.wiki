@@ -66,6 +66,7 @@ Usuarios reportando timeout no login apos update do OAuth provider.
 ```yaml
 filters:
   and:
+    - 'file.folder.endsWith("/collection-features")'
     - "file.hasTag('bug')"
     - "status != 'completed'"
 
@@ -111,7 +112,10 @@ views:
 ## `calendar-deadlines.collection`
 
 ```yaml
-filters: "file.hasTag('projeto')"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "file.hasTag('projeto')"
 
 properties:
   file.name:
@@ -137,7 +141,10 @@ views:
 ## `calendar-events.collection`
 
 ```yaml
-filters: "file.hasTag('evento')"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "file.hasTag('evento')"
 
 properties:
   file.name:
@@ -159,6 +166,7 @@ views:
 ## `calendar-recent-edits.collection`
 
 ```yaml
+filters: 'file.folder.endsWith("/collection-features")'
 properties:
   file.name:
     displayName: Note
@@ -191,6 +199,7 @@ COMO TESTAR:
 ## 1. badge() — Colored Pill
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   statusBadge: "badge(status, if(status == 'active', 'green', if(status == 'completed', 'blue', if(status == 'planning', 'purple', 'gray'))))"
   priorityBadge: "badge(priority, if(priority == 'critical', 'red', if(priority == 'high', 'orange', 'yellow')))"
@@ -224,6 +233,7 @@ ESPERADO:
 ## 2. progress() — Progress Bar
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   bar: "if(progress != null, progress(progress, 100), '')"
   barRed: "if(progress != null, progress(progress, 100, 'red'), '')"
@@ -259,6 +269,7 @@ ESPERADO:
 ## 3. color() — Colored Text
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   coloredPriority: "color(priority, if(priority == 'critical', 'red', if(priority == 'high', 'orange', if(priority == 'medium', 'yellow', 'gray'))))"
   coloredStatus: "color(status, if(status == 'active', 'green', if(status == 'completed', 'blue', 'purple')))"
@@ -292,6 +303,7 @@ ESPERADO:
 ## 4. link() — Clickable Links
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   noteLink: "file.asLink()"
   externalLink: "if(url != null, link(url, 'Open'), '')"
@@ -325,6 +337,7 @@ ESPERADO:
 ## 5. icon() — Inline Lucide Icons
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   statusIcon: "if(status == 'active', icon('rocket'), if(status == 'completed', icon('check-circle'), icon('circle')))"
 
@@ -356,6 +369,7 @@ ESPERADO:
 ## 6. html() and escapeHTML()
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   richStatus: "html('<strong>' + escapeHTML(status) + '</strong>')"
 
@@ -385,6 +399,7 @@ ESPERADO:
 ## 7. Combined — All Functions Together
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   statusBadge: "badge(status, if(status == 'active', 'green', if(status == 'completed', 'blue', 'gray')))"
   progressBar: "if(progress != null, progress(progress, 100), '')"
@@ -439,6 +454,7 @@ tags:
 ## 1. Renomear colunas com displayName
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 views:
   - type: table
     name: Custom Columns
@@ -462,6 +478,7 @@ properties:
 ## 2. Apenas metadados de arquivo
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 views:
   - type: table
     name: File Metadata
@@ -500,7 +517,10 @@ tags:
 ## 1. Filtro que nao retorna nada
 
 ```collection
-filters: "file.hasTag('tag-que-nao-existe')"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "file.hasTag('tag-que-nao-existe')"
 views:
   - type: table
     name: Empty Result
@@ -512,7 +532,10 @@ views:
 ## 2. View com filtro especifico da view (alem do global)
 
 ```collection
-filters: "status != 'backlog'"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "status != 'backlog'"
 views:
   - type: table
     name: Active Non-Bugs
@@ -568,7 +591,10 @@ tags:
 ## 1. Filtro com tag especifica (frontend)
 
 ```collection
-filters: "file.hasTag('frontend')"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "file.hasTag('frontend')"
 views:
   - type: table
     name: Frontend Items
@@ -584,6 +610,7 @@ views:
 ```collection
 filters:
   and:
+    - 'file.folder.endsWith("/collection-features")'
     - "status == 'active'"
     - "priority == 'high'"
 views:
@@ -600,6 +627,8 @@ views:
 
 ```collection
 filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
   or:
     - "file.hasTag('bug')"
     - "file.hasTag('task')"
@@ -620,6 +649,8 @@ views:
 
 ```collection
 filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
   not:
     - "file.hasTag('pessoal')"
 views:
@@ -634,7 +665,10 @@ views:
 ## 5. Filtro com expressao (progress > 50)
 
 ```collection
-filters: "progress > 50"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "progress > 50"
 views:
   - type: table
     name: More Than Half Done
@@ -663,7 +697,10 @@ tags:
 ## 1. Campo calculado simples (remaining %)
 
 ```collection
-filters: "progress != null"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "progress != null"
 formulas:
   remaining: "100 - progress"
 views:
@@ -682,6 +719,7 @@ properties:
 ## 2. Campo calculado condicional (status emoji)
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   statusLabel: "if(status == 'completed', 'Done', if(status == 'active', 'In Progress', if(status == 'planning', 'Planning', 'Backlog')))"
 views:
@@ -699,6 +737,7 @@ properties:
 ## 3. Formula com prioridade numerica (para sort)
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   priorityScore: "if(priority == 'critical', 4, if(priority == 'high', 3, if(priority == 'medium', 2, 1)))"
 views:
@@ -736,7 +775,10 @@ tags:
 Filtra apenas notas com status "active" e ordena por prioridade.
 
 ```collection
-filters: "status == 'active'"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "status == 'active'"
 views:
   - type: table
     name: Active Items
@@ -770,6 +812,7 @@ tags:
 ## 1. Sort simples (por nome A-Z)
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 views:
   - type: table
     name: Alphabetical
@@ -785,6 +828,7 @@ views:
 ## 2. Sort multiplo (status ASC, priority DESC)
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 views:
   - type: table
     name: Status + Priority
@@ -803,6 +847,7 @@ views:
 ## 3. Limit (top 3 por progress)
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 views:
   - type: table
     name: Top 3 Progress
@@ -819,7 +864,10 @@ views:
 ## 4. Limit com filtro (2 bugs mais recentes)
 
 ```collection
-filters: "file.hasTag('bug')"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "file.hasTag('bug')"
 views:
   - type: table
     name: Latest Bugs
@@ -848,11 +896,12 @@ tags:
   - exemplo
 ---
 
-# Todos os Itens (Sem Filtro)
+# Todos os Itens (Apenas Filtro de Pasta)
 
-Lista todas as notas do vault com informacoes basicas.
+Lists every note in this example folder with basic info. The folder filter keeps it from listing the whole vault when the folder is copied into another vault.
 
 ```collection
+filters: 'file.folder.endsWith("/collection-features")'
 views:
   - type: table
     name: All Notes
@@ -1219,7 +1268,10 @@ Explorar Three.js ou WebGPU para uma visualizacao 3D do graph de notas.
 ## `linear-calendar-events.collection`
 
 ```yaml
-filters: "file.hasTag('evento')"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "file.hasTag('evento')"
 
 properties:
   file.name:
@@ -1278,7 +1330,10 @@ participants:
 ## `project-tracker.collection`
 
 ```yaml
-filters: "file.hasTag('projeto')"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "file.hasTag('projeto')"
 
 formulas:
   daysLeft: "if(due != null, number((date(due) - today()) / 86400000), null)"
@@ -1462,6 +1517,7 @@ Resultado: excelente!
 ## `recent-activity.collection`
 
 ```yaml
+filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   lastModified: "file.mtime.format('YYYY-MM-DD')"
   modifiedAgo: "file.mtime.relative()"
@@ -1514,6 +1570,8 @@ views:
 
 ```yaml
 filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
   or:
     - "file.hasTag('bug')"
     - "file.hasTag('task')"
@@ -1608,7 +1666,10 @@ Migrar de store monolitico para modular (por feature).
 ## `team-workload.collection`
 
 ```yaml
-filters: "file.hasProperty('assignee')"
+filters:
+  and:
+    - 'file.folder.endsWith("/collection-features")'
+    - "file.hasProperty('assignee')"
 
 formulas:
   type: "if(file.hasTag('bug'), 'Bug', if(file.hasTag('projeto'), 'Project', if(file.hasTag('task'), 'Task', 'Other')))"
