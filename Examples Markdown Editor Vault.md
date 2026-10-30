@@ -2914,7 +2914,8 @@ ESPERADO:
 %%
 COMO TESTAR:
 - Every block reads only notes in this folder (filter `file.folder.contains("/markdown-editor-vault")`), so it lists the same notes whether this folder is its own vault or nested in a large one
-- The expected results below assume the data notes from `collection-features/` (bug-*, projeto-*, meeting-*): copy that folder into this one; without it most tables are empty
+- The rows come from the fake data notes in `data/` (bug-*, task-*, project-*, meeting-*, daily-*) plus the test notes of this folder with frontmatter (18-frontmatter: active, 19-meta-bind: todo, 21-combined-stress: active)
+- The counts below assume this folder holds only its own files: 39 notes (24 test notes + 15 in `data/`)
 - Renaming this folder breaks the filter (a collection filter cannot refer to the note's own folder)
 - Verifique que blocos collection sao renderizados como tabelas interativas
 - Verifique loading state e error state
@@ -2939,9 +2940,10 @@ views:
 
 %%
 ESPERADO:
-- Cursor fora: tabela interativa com as notas desta pasta, limitada a 50 linhas
-- Header mostra "All Notes (N)" com a contagem total
-- Com mais de 50 notas: rodape "Showing 50 of N" abaixo da tabela
+- Cursor fora: tabela interativa com as 39 notas desta pasta (24 notas de teste + 15 em data/)
+- Header mostra "All Notes (39)"
+- Sem rodape "Showing 50 of N" (o limite padrao e 50 linhas)
+- Status/priority/tags preenchidos em data/ (bugs, projects, task-refactor-store), 18-frontmatter e 21-combined-stress; 19-meta-bind so status; dailies, meetings e 24-queryjs-advanced so tags
 - Colunas: file.name, status, priority, tags
 - Valores null: dimmed (cor mais clara) com dash
 - Hover: destaque na linha sob o mouse
@@ -2967,8 +2969,8 @@ views:
 
 %%
 ESPERADO:
-- Apenas notas com status "active" na tabela
-- Notas com status planning/completed/backlog NAO aparecem
+- "Active Items (4)": bug-login-timeout, project-kokobrain, 18-frontmatter, 21-combined-stress
+- Notas com status planning (project-garden), completed (bug-css-overflow), backlog (task-refactor-store) e todo (19-meta-bind) NAO aparecem
 %%
 
 ## 3. Filtro com Tag
@@ -2990,8 +2992,8 @@ views:
 
 %%
 ESPERADO:
-- Apenas notas que tem a tag "bug"
-- Deve mostrar bug-login-timeout e bug-css-overflow
+- "Bugs (2)": apenas notas que tem a tag "bug" no frontmatter
+- Deve mostrar bug-login-timeout (active, high, Diego) e bug-css-overflow (completed, medium, Ana)
 %%
 
 ## 4. Filtro AND Composto
@@ -3015,6 +3017,8 @@ views:
 %%
 ESPERADO:
 - Apenas notas que sao AMBOS active E high priority
+- "High Priority Active (1)": bug-login-timeout (Diego, 40, 2026-02-20)
+- project-kokobrain e active mas priority 1, 18-frontmatter e active mas priority 3
 %%
 
 ## 5. Filtro OR
@@ -3038,6 +3042,7 @@ views:
 %%
 ESPERADO:
 - Notas que tem tag "bug" OU tag "meeting"
+- "Bugs & Meetings (5)": bug-login-timeout, bug-css-overflow, meeting-planning-feb10, meeting-standup-feb13, meeting-retro-feb13
 %%
 
 ## 6. Filtro NOT
@@ -3060,6 +3065,7 @@ views:
 %%
 ESPERADO:
 - Todas as notas EXCETO as com tag "pessoal"
+- "Work Only (38)": so project-garden (tag pessoal) sai
 %%
 
 ## 7. Filtro com Expressao Numerica
@@ -3081,6 +3087,7 @@ views:
 %%
 ESPERADO:
 - Apenas notas com progress > 50
+- "More Than Half Done (2)": bug-css-overflow (100) e project-kokobrain (60)
 %%
 
 ## 8. Sort Simples (A-Z)
@@ -3100,7 +3107,7 @@ views:
 
 %%
 ESPERADO:
-- Notas ordenadas alfabeticamente por nome de arquivo
+- As 39 notas ordenadas alfabeticamente por nome de arquivo: 01-inline-formatting ... 24-queryjs-advanced, depois bug-css-overflow, bug-login-timeout, daily-2026-02-09 ... task-refactor-store
 %%
 
 ## 9. Sort Multiplo
@@ -3124,6 +3131,7 @@ views:
 %%
 ESPERADO:
 - Primeiro ordena por status (ASC), depois por priority (DESC) dentro do mesmo status
+- Ordem dos status: active (4), backlog, completed, planning, todo; notas sem status (meetings, dailies, testes) ficam no fim
 %%
 
 ## 10. Limit
@@ -3146,6 +3154,7 @@ views:
 %%
 ESPERADO:
 - Apenas 3 resultados (os 3 com maior progress)
+- bug-css-overflow (100), project-kokobrain (60), bug-login-timeout (40); notas sem progress ficam no fim e nao entram
 %%
 
 ## 11. Formula (Campo Calculado)
@@ -3173,7 +3182,7 @@ properties:
 %%
 ESPERADO:
 - Coluna "Remaining %" mostra 100 - progress
-- Ex: progress=75 -> remaining=25
+- "Progress Tracker (5)": bug-login-timeout 40 -> 60, bug-css-overflow 100 -> 0, task-refactor-store 0 -> 100, project-kokobrain 60 -> 40, project-garden 25 -> 75
 %%
 
 ## 12. Formula Condicional (if)
@@ -3200,6 +3209,7 @@ ESPERADO:
   - completed -> "Done"
   - active -> "In Progress"
   - qualquer outro -> "Other"
+- 39 linhas: 1 "Done" (bug-css-overflow), 4 "In Progress" (bug-login-timeout, project-kokobrain, 18-frontmatter, 21-combined-stress), 34 "Other"
 %%
 
 ## 13. Display Names (Colunas Renomeadas)
@@ -3232,6 +3242,7 @@ ESPERADO:
   - assignee -> "Owner"
   - progress -> "Progress (%)"
   - due -> "Deadline"
+- 39 linhas; Owner/Progress/Deadline preenchidos so nas 5 notas de data/ com essas propriedades (bugs, task, projects)
 %%
 
 ## 14. View Filter (Filtro global + filtro da view)
@@ -3256,6 +3267,7 @@ ESPERADO:
 - Filtro global remove backlog
 - Filtro da view TAMBEM remove bugs
 - Resultado: notas que NAO sao backlog E NAO sao bugs
+- "Active Non-Bugs (36)": as 39 notas menos task-refactor-store (backlog) e os 2 bugs; notas sem status passam (null != 'backlog')
 %%
 
 ## 15. Metadados de Arquivo
@@ -3275,6 +3287,7 @@ views:
 %%
 ESPERADO:
 - Colunas mostram metadados do arquivo (path, folder, extension, size)
+- 39 linhas; as 15 notas de data/ mostram a pasta .../markdown-editor-vault/data
 %%
 
 ## 16. Bloco Collection Vazio (Edge Case)
@@ -3628,7 +3641,8 @@ Fim do teste de stress. Se voce chegou ate aqui sem bugs, o editor esta solido!
 %%
 COMO TESTAR:
 - Every block reads only notes in this folder and its subfolders (`` kb.pages(`"${kb.current().file.folder}"`) ``), so it lists the same notes whether this folder is its own vault or nested in a large one
-- Sections with tags or frontmatter (#projeto, #type/project, status) expect the data notes from `collection-features/` and `queryjs-features/`: copy both folders into this one
+- Sections with tags or frontmatter (`#projeto`, `#type/project`, status) read the fake data notes in `data/` plus the test notes of this folder that carry tags, tasks or status (02, 03, 18, 19, 21, 24)
+- The counts below assume this folder holds only its own files: 39 notes (24 test notes + 15 in `data/`)
 - Cada bloco ```queryjs deve renderizar resultado inline quando cursor esta fora
 - Cursor DENTRO do bloco: mostra JavaScript raw
 - Cursor FORA do bloco: mostra output renderizado
@@ -3643,7 +3657,7 @@ kb.list(kb.pages(`"${kb.current().file.folder}"`).file.link)
 
 %%
 ESPERADO:
-- Lista <ul> com links clicaveis para cada nota desta pasta
+- Lista <ul> com 39 links clicaveis: as 24 notas de teste e as 15 notas de data/
 - Links em cor de wikilink, com underline
 - Click no link abre a nota no editor
 - Proxy property access: .file.link mapeia automaticamente
@@ -3657,7 +3671,7 @@ kb.list(kb.pages(`"${kb.current().file.folder}"`).limit(3).file.link)
 
 %%
 ESPERADO:
-- Apenas 3 primeiros links aparecem
+- Apenas 3 links aparecem: 01-inline-formatting, 02-headings, 03-lists (o indice e ordenado por caminho)
 - Verifica que .limit() funciona no DataArray
 %%
 
@@ -3671,20 +3685,21 @@ kb.list(pages.file.link)
 
 %%
 ESPERADO:
-- Header h3 com contagem de notas com tag #projeto
+- Header h3 com contagem de notas com tag `#projeto`
 - Lista de links apenas das notas que tem tag "projeto" (frontmatter ou inline)
-- Se nenhuma nota tem essa tag, mostra "Projetos (0)" e lista vazia
+- "Projetos (2)": project-kokobrain e project-garden
 %%
 
 ## 4. Filtro por Pasta
 
 ```queryjs
-kb.list(kb.pages(`"${kb.current().file.folder}/collection-features"`).file.link)
+kb.list(kb.pages(`"${kb.current().file.folder}/data"`).file.link)
 ```
 
 %%
 ESPERADO:
-- Apenas notas dentro da subpasta collection-features desta pasta (ou subpastas)
+- Apenas as 15 notas da subpasta data/ desta pasta (bugs, task, projects, meetings, dailies)
+- Nenhuma nota de teste (01-24) aparece
 %%
 
 ## 5. Pagina Atual (kb.current)
@@ -3725,8 +3740,8 @@ kb.table(
 ESPERADO:
 - Tabela com 3 colunas: Nome, Pasta, Tags
 - Coluna "Nome" mostra links clicaveis (DVLink renderizado como <a>)
-- Coluna "Tags" mostra tags separadas por virgula
-- Maximo 5 linhas
+- Coluna "Tags" vazia em 4 linhas; 02-headings mostra "Sem" (a linha `#Sem espaco` vira tag inline)
+- Exatamente 5 linhas (01..05, as primeiras das 39 notas na ordem do indice, que e ordenado por caminho)
 %%
 
 ## 7. Propriedades do Frontmatter
@@ -3742,9 +3757,15 @@ kb.table(
 
 %%
 ESPERADO:
-- Apenas notas que tem propriedade "status" no frontmatter
-- Coluna status mostra o valor (ex: "active", "done")
-- Coluna priority mostra o valor ou "—" se nao existe
+- Apenas notas que tem propriedade "status" no frontmatter: 8 linhas
+  - bug-login-timeout: active / high
+  - bug-css-overflow: completed / medium
+  - task-refactor-store: backlog / low
+  - project-kokobrain: active / 1
+  - project-garden: planning / 3
+  - 18-frontmatter: active / 3
+  - 19-meta-bind: todo / "—" (usa `prioridade`, nao `priority`)
+  - 21-combined-stress: active / "—"
 %%
 
 ## 8. DataArray Chaining (where + sort + limit)
@@ -3765,6 +3786,7 @@ ESPERADO:
 - Ordena por basename alfabeticamente
 - Pega apenas as 5 primeiras
 - Mostra como lista: "nome — tag1, tag2"
+- 02-headings — Sem; 18-frontmatter — teste, manual, markdown; 21-combined-stress — stress-test, combined; 24-queryjs-advanced — area/dev, team/engineering; bug-css-overflow — bug, frontend
 %%
 
 ## 9. Datas (DVDateTime)
@@ -3839,8 +3861,9 @@ for (const p of pages) {
 
 %%
 ESPERADO:
-- Header h3 com contagem de notas que possuem tasks
+- "Notas com tasks (4)": 03-lists (12 tasks), 21-combined-stress (2), project-kokobrain (6), project-garden (4)
 - Para cada nota: header h4 com link + lista de tasks com checkboxes
+- Tasks dentro de callouts (05-callouts, 21-combined-stress) nao contam
 - Tasks checked aparecem marcadas, unchecked aparecem desmarcadas
 - Notas sem tasks NAO aparecem
 %%
@@ -3858,7 +3881,8 @@ kb.taskList(allTasks)
 %%
 ESPERADO:
 - Lista flat de TODAS as tasks nao completadas desta pasta
-- Header h3 com contagem total de pendentes
+- "Pendentes (10)": 3 de 03-lists, 1 de 21-combined-stress, 3 de project-kokobrain, 3 de project-garden
+- Status estendidos ([/], [-], [?], [>], [!]) contam como completos
 - Nenhuma task marcada como completed deve aparecer
 %%
 
@@ -3878,8 +3902,8 @@ for (const p of projetos) {
 
 %%
 ESPERADO:
-- Apenas notas com tag #type/project que possuem tasks
-- Cada projeto mostra header com link e contagem done/total
+- Apenas notas com tag `#type/project` que possuem tasks
+- Cada projeto mostra header com nome e contagem done/total: "project-garden (1/4)" e depois "project-kokobrain (3/6)" (ordem do indice)
 - Tasks renderizadas com checkboxes corretos
 %%
 
@@ -3904,7 +3928,9 @@ kb.table(
 ESPERADO:
 - Tabela com 4 colunas: Nota (link), Total, Feitas, Pendentes
 - Ordenada por pendentes decrescente (notas com mais pendentes primeiro)
-- Apenas notas que tem tasks
+- Apenas notas que tem tasks: 4 linhas
+  - 03-lists 12/9/3, project-garden 4/1/3, project-kokobrain 6/3/3 (empatadas, ordem do indice)
+  - 21-combined-stress 2/1/1 por ultimo
 %%
 
 ## 12. Paragrafos e Headers
@@ -3986,8 +4012,9 @@ for (const group of grouped) {
 
 %%
 ESPERADO:
-- Notas agrupadas por status
+- Notas agrupadas por status (ordem da primeira ocorrencia)
 - Cada grupo tem header h4 com nome do status e contagem
+- "Status: active (4)", "Status: todo (1)", "Status: completed (1)", "Status: planning (1)", "Status: backlog (1)"
 - Lista de links dentro de cada grupo
 - Proxy .file.link funciona em group.rows (que e DataArray)
 %%
@@ -4064,6 +4091,7 @@ ESPERADO:
 - pages.file.tags → DataArray (flattenado, tags de todas as notas)
 - .distinct() remove duplicatas
 - .join() serializa como string separada por virgula
+- "Total de paginas: 39"; 19 tags distintas, na ordem da primeira ocorrencia no indice: "Sem, teste, manual, markdown, stress-test, combined, area/dev, team/engineering, bug, ..."
 %%
 
 ## 21. Inlinks e Outlinks
@@ -4092,6 +4120,8 @@ ESPERADO:
 - Mostra inlinks (notas que linkam para esta) como lista de links clicaveis
 - Mostra outlinks (notas que esta linka) como lista de links clicaveis
 - Se nenhum, mostra mensagem informativa
+- Inlinks: project-kokobrain (a nota em data/ tem um wikilink para esta)
+- Outlinks: "Este arquivo nao possui links para outras notas"
 %%
 
 ```
@@ -4106,8 +4136,8 @@ ESPERADO:
 %%
 COMO TESTAR:
 - Every block reads only notes in this folder and its subfolders (`` kb.pages(`"${kb.current().file.folder}"`) ``), so it lists the same notes whether this folder is its own vault or nested in a large one
-- Copy the `queryjs-features/` folder into this one (the blocks only read this folder)
-- Isso inclui: daily notes, meeting notes, weekly note, project notes, e a pasta __system/
+- The data comes from the fake notes in `data/`: 7 daily notes (2026-02-09..15), 3 meetings, 2 projects, 2 bugs, 1 backlog task
+- The counts below assume this folder holds only its own files: 39 notes (24 test notes + 15 in `data/`)
 - Sections 3 and 5 load their kb.view() script from `__system/queryjs/` at the vault root: a script path cannot be relative to the note (see help/examples/SCOPING.md), so copy that folder to the vault root for them
 - Abra ESTE arquivo no vault
 - Os blocos queryjs devem renderizar resultados inline
@@ -4135,9 +4165,8 @@ kb.list(meetings.file.link)
 
 %%
 ESPERADO:
-- Header h3 "Todas as reunioes (N)"
-- Lista com links clicaveis para meeting-standup-feb13, meeting-retro-feb13, meeting-planning-feb10
-- 3 meetings no total (se todos os exemplos estao nesta pasta)
+- Header h3 "Todas as reunioes (3)"
+- Lista com links clicaveis para meeting-standup-feb13, meeting-retro-feb13, meeting-planning-feb10 (todas em data/)
 %%
 
 ## 2. Meeting List Completo (inline) — Filtro por data
@@ -4237,8 +4266,8 @@ ESPERADO:
 - Texto "7 notas encontradas na semana de 2026-02-09"
 - Tabela com 7 linhas (Mon-Sun) e 7 colunas (Dia + 6 metricas)
 - Valores variam de 0 a 5
-- Wednesday (11/02) tem valores mais baixos
-- Thursday (12/02) tem valores mais altos
+- Wednesday (11/02) tem valores mais baixos (2, 2, 3, 3, 0, 0)
+- Thursday (12/02) tem valores mais altos (5, 5, 5, 5, 4, 5)
 %%
 
 ## 5. Weekly Tracking Chart via kb.view()
@@ -4259,7 +4288,7 @@ try {
 
 %%
 ESPERADO:
-- Se carregado de dentro do weekly-2026-W07.md (que tem created: 2026-02-09):
+- Se carregado de dentro do weekly-2026-W07.md (fica em help/examples/queryjs-features/, nao nesta pasta; tem created: 2026-02-09):
   - Radar chart com 7 datasets (um por dia)
   - Cores diferentes para cada dia (azul, verde, laranja, roxo, rosa, teal, amarelo)
   - Tabela "Weekly Averages" com barras visuais (blocos unicode)
@@ -4343,9 +4372,9 @@ kb.table(
 
 %%
 ESPERADO:
-- Total de paginas: numero com todas as notas desta pasta
-- Basenames: lista separada por virgula com todos os nomes
-- Tags unicas: lista sem duplicatas de todas as tags desta pasta
+- Total de paginas: 39 (24 notas de teste + 15 em data/)
+- Basenames: lista separada por virgula com os 39 nomes
+- Tags unicas: as 19 tags desta pasta, sem duplicatas
 - Tabela de projetos ordenada por prioridade
   - project-kokobrain (priority: 1, status: active)
   - project-garden (priority: 3, status: planning)
@@ -4380,8 +4409,8 @@ for (const p of ativos) {
 
 %%
 ESPERADO:
-- Header "Projetos Ativos (1)" (apenas project-kokobrain tem status: active)
-- Card estilizado com borda verde e badge "P1"
+- Header "Projetos Ativos (4)": o filtro e so status: active, entao alem de project-kokobrain entram bug-login-timeout, 18-frontmatter e 21-combined-stress
+- Cards estilizados com borda verde; badges: project-kokobrain "P1", bug-login-timeout "Phigh", 18-frontmatter "P3", 21-combined-stress sem badge
 - Demonstra kb.el() + DOM manipulation direta
 %%
 
@@ -4402,8 +4431,8 @@ for (const group of grouped) {
 
 %%
 ESPERADO:
-- "Time: engineering (2)" com standup e retro
-- "Time: product (1)" com planning
+- "Time: product (1)" com planning (primeiro na ordem do indice)
+- "Time: engineering (2)" com retro e standup
 - Proxy .file.link funciona dentro de group.rows (DataArray)
 %%
 
@@ -4438,7 +4467,8 @@ if (daily13) {
 
 %%
 ESPERADO:
-- Outlinks de daily-2026-02-13: meeting-standup-feb13, meeting-retro-feb13
+- Outlinks (2) de daily-2026-02-13: meeting-standup-feb13, meeting-retro-feb13
+- Inlinks (2): as mesmas duas reunioes, que linkam de volta para o daily
 - Os outlinks dependem do backlinksStore ter indexado os [[wikilinks]] no conteudo
 %%
 
@@ -4449,12 +4479,20 @@ ESPERADO:
 ## `24-queryjs-advanced.md`
 
 ```markdown
+---
+tags:
+  - area/dev
+  - team/engineering
+---
+
 # Test: QueryJS — Advanced Use Cases
 
 %%
 COMO TESTAR:
 - Every block reads only notes in this folder and its subfolders (`` kb.pages(`"${kb.current().file.folder}"`) ``), so it lists the same notes whether this folder is its own vault or nested in a large one
-- Copy the `queryjs-features/` folder into this one (the blocks only read this folder)
+- The data comes from the fake notes in `data/` (7 dailies 2026-02-09..15, 3 meetings, 2 projects, 2 bugs, 1 backlog task) plus the test notes of this folder that carry tags or status (02, 18, 19, 21 and this note)
+- The counts below assume this folder holds only its own files: 39 notes (24 test notes + 15 in `data/`)
+- This note's tags (area/dev, team/engineering) exist only so section 9 finds related notes
 - Abra ESTE arquivo no vault
 - Os blocos queryjs devem renderizar resultados inline
 %%
@@ -4478,9 +4516,9 @@ kb.ui.cards([
 %%
 ESPERADO:
 - Grid com 3 cards lado a lado
-- Card 1: Total de notas (numero grande + label + icon)
-- Card 2: Notas com tags
-- Card 3: Notas com status
+- Card 1: Total Notes 39 (numero grande + label + icon)
+- Card 2: With Tags 19 (15 de data/ + 02-headings, 18-frontmatter, 21-combined-stress, esta nota)
+- Card 3: With Status 8 (5 de data/ + 18-frontmatter, 19-meta-bind, 21-combined-stress)
 - Cores: azul, verde, laranja (semi-transparentes)
 - Resultado identico ao Test 1 antigo, mas com ~5 linhas em vez de ~25
 %%
@@ -4517,9 +4555,9 @@ if (dailies.length === 0) {
 
 %%
 ESPERADO:
-- Tabela com 5 linhas: Total entries (7), Sum, Average, Min, Max
-- Valores calculados a partir de life_track_sleep_quality dos daily notes
-- Linha extra mostrando stats() com todos os valores de uma vez
+- Tabela com 5 linhas: Total entries 7, Sum 25, Average 3.6, Min 2, Max 5
+- Valores calculados a partir de life_track_sleep_quality dos 7 daily notes de data/
+- Linha extra: "stats() → sum: 25, avg: 3.6, min: 2, max: 5, count: 7"
 %%
 
 ## 3. Progress Bars — kb.ui.table + kb.ui.progressBar
@@ -4555,10 +4593,10 @@ kb.ui.table(
 
 %%
 ESPERADO:
-- Tabela com 7 linhas (daily notes) + footer com media
+- Tabela com 7 linhas (02/09 ... 02/15) + footer com media
 - Linhas alternadas com fundo levemente diferente (striped)
 - Colunas Sleep, Energy, Mood centralizadas com barras unicode
-- Footer com "Average" e o valor medio de sleep
+- Footer com "Average" e o valor medio de sleep: 3.6
 %%
 
 ## 4. Status Cards — kb.ui.statusCards
@@ -4580,8 +4618,9 @@ kb.ui.statusCards(
 
 %%
 ESPERADO:
-- Cards para cada nota com status
-- project-kokobrain: verde (active), project-garden: azul (planning)
+- "All Items by Status (8)": um card para cada nota com status
+- active: project-kokobrain, bug-login-timeout, 18-frontmatter, 21-combined-stress
+- planning: project-garden; completed: bug-css-overflow; backlog: task-refactor-store; todo: 19-meta-bind
 - Badge colorido do lado direito com nome do status
 - Tags em texto menor abaixo do nome
 %%
@@ -4626,11 +4665,11 @@ kb.paragraph(`includes(first page): ${pages.includes(firstPage)}`)
 %%
 ESPERADO:
 - some() have tags: true (pelo menos uma nota tem tags)
-- every() have tags: depende das notas desta pasta
+- every() have tags: false (a maioria das notas de teste nao tem tags)
 - none() have empty name: true
-- find/findIndex: encontra uma nota com "project" no nome
-- flatMap: conta total de tags de todas as notas
-- distinct: lista tags unicas
+- find('project'): project-garden; findIndex('project'): 36 (24 notas de teste + 2 bugs + 7 dailies + 3 meetings vem antes)
+- flatMap tags count: 36
+- distinct: as 19 tags unicas
 - slice: retorna 3 elementos
 - includes: true
 %%
@@ -4713,7 +4752,8 @@ ESPERADO:
 - Lista cronologica reversa agrupada por data
 - Cada data como header com borda inferior
 - Cada nota como item com dot roxo + nome + tags
-- Datas: 2026-02-13 (meetings + daily), 2026-02-10 (meeting + daily), etc.
+- "Timeline (16 notes)": as 15 notas de data/ + 18-frontmatter
+- Datas: 2026-02-15, 2026-02-14, 2026-02-13 (daily + standup + retro), 2026-02-12, 2026-02-11, 2026-02-10 (daily + planning + bug-login-timeout), 2026-02-09, 2026-02-03, 2026-02-01, 2026-01-28, 2026-01-15, 2024-01-15 (18-frontmatter)
 %%
 
 ## 8. Heatmap — kb.ui.heatmap
@@ -4742,7 +4782,8 @@ if (dailies.length === 0) {
 
 %%
 ESPERADO:
-- Grid horizontal de quadrados coloridos (7 quadrados, 1 por dia)
+- Grid horizontal de quadrados coloridos (7 quadrados, 1 por dia, 02-09 a 02-15)
+- Valores: 4, 3, 2, 5, 3, 4, 4
 - Cor varia de cinza (0) a verde (5) baseado em sleep_quality
 - Cada quadrado mostra o valor numerico e a data
 - Tooltip com nome do arquivo e valor
@@ -4789,10 +4830,10 @@ if (!current) {
 
 %%
 ESPERADO:
-- Se este arquivo tem tags: tabela com notas que compartilham tags
-- Ordenado por quantidade de tags em comum (mais em comum primeiro)
+- Este arquivo tem as tags area/dev e team/engineering (frontmatter)
+- "Related Notes (3)": project-kokobrain (area/dev), meeting-standup-feb13 e meeting-retro-feb13 (team/engineering), Count 1 cada
 - Colunas: Note (link), Shared Tags (quais tags em comum), Count
-- Se nao tem tags: mensagem informativa
+- Sem tags no arquivo: mensagem "This file has no tags"
 %%
 
 ## 10. Multi-Sort and Reverse
@@ -4834,8 +4875,8 @@ kb.table(
 
 %%
 ESPERADO:
-- Primeira tabela: notas mais antigas primeiro (2026-01-15, 2026-02-01, etc.)
-- Segunda tabela: notas mais recentes primeiro (2026-02-15, 2026-02-14, etc.)
+- Primeira tabela: 18-frontmatter (2024-01-15), project-kokobrain (2026-01-15), bug-css-overflow (2026-01-28), project-garden (2026-02-01), task-refactor-store (2026-02-03)
+- Segunda tabela: daily-2026-02-15, daily-2026-02-14, depois 3 notas de 2026-02-13 (daily, retro, standup)
 - Ambas limitadas a 5 resultados
 %%
 
@@ -4854,6 +4895,7 @@ ESPERADO:
 - Tags mais frequentes: maiores e mais opacas
 - Tags menos frequentes: menores e mais transparentes
 - Cada chip mostra "tag (count)"
+- Header "Tag Cloud (19 unique tags)"; maior chip: type/journal/daily (7)
 - Resultado identico ao Test 11 antigo, mas com 2 linhas em vez de ~25
 %%
 
@@ -4885,9 +4927,9 @@ for (const group of statuses) {
 %%
 ESPERADO:
 - 3 blocos independentes, cada um renderiza seu conteudo
-- Block A: contagem total de arquivos
-- Block B: lista de tags unicas ordenadas
-- Block C: contagem por status (active: 1, planning: 1)
+- Block A: "There are 39 files in this folder."
+- Block B: "There are 19 unique tags: ..." em ordem alfabetica
+- Block C: active: 4, todo: 1, completed: 1, planning: 1, backlog: 1 (ordem da primeira ocorrencia)
 - Cada bloco e independente — cursor em um nao afeta os outros
 %%
 
@@ -4956,6 +4998,7 @@ kb.table(
 
 %%
 ESPERADO:
+- 5 linhas, das 16 notas com created (15 de data/ + 18-frontmatter)
 - Todas as datas do frontmatter (created: YYYY-MM-DD) sao auto-convertidas para DVDateTime
 - Coluna "Created Type" mostra "DVDateTime"
 - Year, Month, Day mostram valores corretos
@@ -5021,9 +5064,9 @@ kb.paragraph(`File sizes → avg: ${avgSize.toFixed(0)} bytes, min: ${minSize}, 
 
 %%
 ESPERADO:
-- Tabela de tags com contagem (journal: N, type/journal/daily: N, etc.)
-- Tabela de status (active: 1, planning: 1)
-- Total folder size em KB
+- Tabela de tags com contagem: type/journal/daily 7, depois team/engineering, type/meeting e meeting com 3, ... (19 tags)
+- Tabela de status: active 4, todo 1, completed 1, planning 1, backlog 1
+- Total folder size em KB "across 39 files"
 - Avg/min/max file sizes
 - Demonstra countBy(), reduce(), avg(), min(), max() com key functions
 %%
@@ -5074,11 +5117,12 @@ ESPERADO:
 - Primeira tabela:
   - Note alinhado a esquerda, Status centralizado, Tags e Size a direita
   - Linhas alternadas com fundo levemente diferente
-  - Footer com total de notas, total de tags, total de tamanho em KB
+  - 20 linhas: as 19 notas com tags + 19-meta-bind (so status)
+  - Footer com "20 notes", 36 tags e o total de tamanho em KB
   - Footer com borda superior mais grossa e texto bold
 - Segunda tabela:
-  - Linhas com status "active" tem fundo verde claro
-  - Linhas com status "planning" tem fundo azul claro
+  - 4 linhas com status "active" tem fundo verde claro
+  - 1 linha com status "planning" (project-garden) tem fundo azul claro
   - Demais sem fundo especial
 %%
 
@@ -5145,14 +5189,395 @@ kb.ui.tagCloud(all.flatMap(p => p.file.tags).array())
 %%
 ESPERADO:
 - Dashboard completo com:
-  1. 4 cards (Total, Dailies, Avg Sleep, Best Sleep) com icones e cores
-  2. Status cards com badges (active, planning)
+  1. 4 cards: Total Notes 39, Daily Notes 7, Avg Sleep 3.6, Best Sleep 5
+  2. 8 status cards com badges (active, planning, completed, backlog, todo)
   3. Heatmap de sleep quality (7 quadrados coloridos + legenda)
-  4. Tabela com progress bars para sleep/energy/mood
+  4. Tabela com progress bars para sleep/energy/mood; footer "7 days", "avg 3.6", "avg 3.4", "avg 4.0"
   5. Tag cloud com todas as tags desta pasta
 - Tudo em um unico bloco, mostrando o poder da API combinada
 - Nenhum document.createElement() necessario!
 %%
+
+```
+
+---
+
+## `data/bug-css-overflow.md`
+
+```markdown
+---
+title: Bug - CSS Overflow
+status: completed
+priority: medium
+tags:
+  - bug
+  - frontend
+assignee: Ana
+progress: 100
+due: 2026-02-05
+created: 2026-01-28
+---
+
+# Bug: CSS Overflow
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Sidebar de teste com scroll horizontal em telas pequenas. Corrigido.
+
+```
+
+---
+
+## `data/bug-login-timeout.md`
+
+```markdown
+---
+title: Bug - Login Timeout
+status: active
+priority: high
+tags:
+  - bug
+  - backend
+assignee: Diego
+progress: 40
+due: 2026-02-20
+created: 2026-02-10
+---
+
+# Bug: Login Timeout
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Login de teste expira depois de 30 segundos.
+
+```
+
+---
+
+## `data/daily-2026-02-09.md`
+
+```markdown
+---
+created: 2026-02-09
+tags:
+  - type/journal/daily
+life_track_sleep_quality: 4
+life_track_energy: 3
+life_track_mood: 4
+life_track_health_water: 5
+life_track_health_meditation: 2
+life_track_health_exercices: 0
+---
+
+# Daily 2026-02-09
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+
+```
+
+---
+
+## `data/daily-2026-02-10.md`
+
+```markdown
+---
+created: 2026-02-10
+tags:
+  - type/journal/daily
+life_track_sleep_quality: 3
+life_track_energy: 4
+life_track_mood: 4
+life_track_health_water: 4
+life_track_health_meditation: 3
+life_track_health_exercices: 4
+---
+
+# Daily 2026-02-10
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Reuniao do dia: [[meeting-planning-feb10]]
+
+```
+
+---
+
+## `data/daily-2026-02-11.md`
+
+```markdown
+---
+created: 2026-02-11
+tags:
+  - type/journal/daily
+life_track_sleep_quality: 2
+life_track_energy: 2
+life_track_mood: 3
+life_track_health_water: 3
+life_track_health_meditation: 0
+life_track_health_exercices: 0
+---
+
+# Daily 2026-02-11
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Dia mais fraco da semana.
+
+```
+
+---
+
+## `data/daily-2026-02-12.md`
+
+```markdown
+---
+created: 2026-02-12
+tags:
+  - type/journal/daily
+life_track_sleep_quality: 5
+life_track_energy: 5
+life_track_mood: 5
+life_track_health_water: 5
+life_track_health_meditation: 4
+life_track_health_exercices: 5
+---
+
+# Daily 2026-02-12
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Dia mais forte da semana.
+
+```
+
+---
+
+## `data/daily-2026-02-13.md`
+
+```markdown
+---
+created: 2026-02-13
+tags:
+  - type/journal/daily
+life_track_sleep_quality: 3
+life_track_energy: 3
+life_track_mood: 4
+life_track_health_water: 4
+life_track_health_meditation: 2
+life_track_health_exercices: 3
+---
+
+# Daily 2026-02-13
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Reunioes do dia:
+- [[meeting-standup-feb13]]
+- [[meeting-retro-feb13]]
+
+```
+
+---
+
+## `data/daily-2026-02-14.md`
+
+```markdown
+---
+created: 2026-02-14
+tags:
+  - type/journal/daily
+life_track_sleep_quality: 4
+life_track_energy: 4
+life_track_mood: 4
+life_track_health_water: 4
+life_track_health_meditation: 3
+life_track_health_exercices: 2
+---
+
+# Daily 2026-02-14
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+
+```
+
+---
+
+## `data/daily-2026-02-15.md`
+
+```markdown
+---
+created: 2026-02-15
+tags:
+  - type/journal/daily
+life_track_sleep_quality: 4
+life_track_energy: 3
+life_track_mood: 4
+life_track_health_water: 3
+life_track_health_meditation: 1
+life_track_health_exercices: 0
+---
+
+# Daily 2026-02-15
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+
+```
+
+---
+
+## `data/meeting-planning-feb10.md`
+
+```markdown
+---
+created: 2026-02-10
+tags:
+  - type/meeting
+  - meeting
+  - team/product
+---
+
+# Sprint Planning 10/02
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Referencia: [[daily-2026-02-10]]
+
+```
+
+---
+
+## `data/meeting-retro-feb13.md`
+
+```markdown
+---
+created: 2026-02-13
+tags:
+  - type/meeting
+  - meeting
+  - team/engineering
+---
+
+# Retro 13/02
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Referencia: [[daily-2026-02-13]]
+
+```
+
+---
+
+## `data/meeting-standup-feb13.md`
+
+```markdown
+---
+created: 2026-02-13
+tags:
+  - type/meeting
+  - meeting
+  - team/engineering
+---
+
+# Standup 13/02
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Referencia: [[daily-2026-02-13]]
+
+```
+
+---
+
+## `data/project-garden.md`
+
+```markdown
+---
+title: Projeto Horta
+status: planning
+priority: 3
+tags:
+  - type/project
+  - projeto
+  - pessoal
+assignee: Ana
+progress: 25
+due: 2026-04-30
+created: 2026-02-01
+---
+
+# Projeto Horta
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+## Tasks
+- [x] Escolher local na varanda
+- [ ] Pesquisar vasos verticais
+- [ ] Comprar terra e adubo
+- [ ] Plantar sementes de tomate
+
+```
+
+---
+
+## `data/project-kokobrain.md`
+
+```markdown
+---
+title: Projeto Kokobrain
+status: active
+priority: 1
+tags:
+  - type/project
+  - projeto
+  - area/dev
+assignee: Diego
+progress: 60
+due: 2026-03-31
+created: 2026-01-15
+---
+
+# Projeto Kokobrain
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Exemplos de consulta: [[22-queryjs]]
+
+## Tasks
+- [x] Implementar file explorer
+- [x] Implementar editor
+- [x] Implementar backlinks
+- [ ] Implementar graph view
+- [ ] Implementar query blocks
+- [ ] Implementar canvas
+
+```
+
+---
+
+## `data/task-refactor-store.md`
+
+```markdown
+---
+title: Task - Refatorar Store
+status: backlog
+priority: low
+tags:
+  - task
+  - frontend
+assignee: Carlos
+progress: 0
+due: 2026-03-01
+created: 2026-02-03
+---
+
+# Task: Refatorar Store
+
+> Nota de dados ficticia: existe so para os exemplos de consulta desta pasta (20-collection, 22, 23 e 24-queryjs). Os valores sao inventados.
+
+Item parado no backlog.
 
 ```
 
