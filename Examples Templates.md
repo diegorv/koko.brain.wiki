@@ -34,6 +34,7 @@ tags:
 -----
 ## Meeting file list:
 ```queryjs
+// Not scoped to this note's folder: lists today's meetings that link here, and meeting notes live in other folders.
 await kb.view("_system/queryjs/meeting-list")
 ```
 -----
@@ -135,6 +136,7 @@ tags:
 
 ### Satisfaction
 ```queryjs
+// Not scoped to this note's folder: reads this month's weekly notes, which Periodic Notes files in other folders.
 kb.view("_system/queryjs/monthly-satisfaction-chart")
 ```
 
@@ -296,6 +298,7 @@ tags:
 
 ### Satisfaction
 ```queryjs
+// Not scoped to this note's folder: reads this quarter's monthly notes, which Periodic Notes files in other folders.
 kb.view("_system/queryjs/quarterly-satisfaction-chart")
 ```
 
@@ -455,6 +458,7 @@ tags:
 
 ### Wellness
 ```queryjs
+// Not scoped to this note's folder: reads this week's daily notes, which Periodic Notes files in other folders.
 kb.view("_system/queryjs/weekly-wellness-chart")
 ```
 
@@ -586,6 +590,7 @@ tags:
 
 ### Satisfaction
 ```queryjs
+// Not scoped to this note's folder: reads this year's quarterly notes, which Periodic Notes files in other folders.
 kb.view("_system/queryjs/yearly-satisfaction-by-quarter")
 ```
 

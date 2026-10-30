@@ -23,7 +23,7 @@ A setup for the [TRIADA](https://maxclax.com/triada) method: three outcomes at e
 | `__system/queryjs/triada-rollup.js` | Child periods inside the current period and how many outcomes shipped |
 | `__system/queryjs/triada-parent-outcomes.js` | The three outcomes of the period above, kept in view |
 | `__system/queryjs/triada-moved.js` | Days with movement this week vs last week |
-| `__system/queryjs/triada-inbox.js` | Open `#inbox` tasks across the vault |
+| `__system/queryjs/triada-inbox.js` | Open `#inbox` tasks across the vault (first 20 notes) |
 | `__system/queryjs/_shared-triada.js` | Helpers shared by the scripts |
 
 ## Conventions
@@ -38,6 +38,16 @@ A setup for the [TRIADA](https://maxclax.com/triada) method: three outcomes at e
 1. Copy `templates/` into your templates folder and `__system/queryjs/` to `__system/queryjs/` at the vault root. If you use another folder, update the `kb.view('__system/queryjs/...')` paths in the templates and in the scripts.
 2. **Settings → Periodic Notes**: point Daily, Weekly, Monthly and Quarterly at the four TRIADA templates.
 3. Optional: run a 12-week cycle with a full year instead by adding a yearly note; the method treats the quarter as the year.
+
+## Scope
+
+TRIADA is meant to be set up in your own vault, not run from this folder. Its queries run in the period notes the templates create, and they read other notes, so they cannot be scoped to the folder of the note that runs them:
+
+- **Period notes** (rollups, parent outcomes, movement) are found by `type/journal/*` tag and `created` date anywhere in the vault. Periodic Notes files each period under its own date subfolders (a week's days can span two months), and a script cannot read that setting. The date range keeps each read to one period, and it is capped at 100 notes.
+- **Inbox** lists `#inbox` tasks from any note, since items are captured anywhere. It is capped at the first 20 notes.
+- **Script paths** in `kb.view('__system/queryjs/...')` resolve from the vault root, so the scripts must sit at `__system/queryjs/` there (step 1 above).
+
+If your vault already tags notes `type/journal/*`, `#outcome` or `#inbox`, TRIADA reads them too.
 
 ## Rhythm
 
@@ -83,11 +93,16 @@ const periodOf = (page, unit) => {
 };
 
 // Notes of a given period type whose `created` falls inside [start, end].
+// Not scoped to a folder: Periodic Notes files each period type under its
+// own date subfolders (a week's days span months), and a script cannot read
+// that setting. The tag and date keep it to one period; the cap bounds a
+// vault whose other notes reuse the tags (a quarter holds at most 92 days).
 const notesIn = (tag, start, end) =>
   kb.pages()
     .whereTag(tag)
     .whereDate('created', start, end)
-    .sort(p => kb.tryDate(p.created)?.ts ?? 0);
+    .sort(p => kb.tryDate(p.created)?.ts ?? 0)
+    .limit(100);
 
 window.__triada = { outcomesOf, stripTag, periodOf, notesIn };
 
@@ -98,19 +113,29 @@ window.__triada = { outcomesOf, stripTag, periodOf, notesIn };
 ## `__system/queryjs/triada-inbox.js`
 
 ```javascript
-// TRIADA inbox: every open task tagged #inbox across the vault, grouped by
-// note. Pull ONE item into today; the three outcomes stay in view.
+// TRIADA inbox: open tasks tagged #inbox across the vault, grouped by note.
+// Pull ONE item into today; the three outcomes stay in view.
+// Vault-wide on purpose: items are captured into any note. Capped at
+// MAX_NOTES notes so a large vault stays readable.
 
+const MAX_NOTES = 20;
 const isInbox = t =>
   !t.completed && /(^|\s)#inbox\b/i.test(t.text) && t.text.replace(/#inbox\b/gi, '').trim() !== '';
-const pages = kb.pages().where(p => p.file.tasks.some(isInbox));
+// One extra note tells whether the cap was hit.
+const found = kb.pages().where(p => p.file.tasks.some(isInbox)).limit(MAX_NOTES + 1);
+const capped = found.length > MAX_NOTES;
+const pages = found.limit(MAX_NOTES);
 
 const total = pages.reduce((n, p) => n + p.file.tasks.filter(isInbox).length, 0);
-kb.header(4, `Inbox (${total})`);
+kb.header(4, `Inbox (${total}${capped ? '+' : ''})`);
 
 if (total === 0) {
   kb.paragraph('Inbox zero.');
   return;
+}
+
+if (capped) {
+  kb.paragraph(`*Showing the first ${MAX_NOTES} notes with inbox items. Process these to see the rest.*`);
 }
 
 for (const p of pages) {
