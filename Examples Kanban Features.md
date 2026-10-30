@@ -21,6 +21,16 @@ surface documented in [21-kanban.md](../../documentation/21-kanban.md).
 Toggle between the three view modes from the board toolbar — the layout
 button group on the top-left switches Board → List → Table.
 
+## Inside a large vault
+
+A board reads only its own file, so these boards show the same cards in any
+vault. Card wikilinks are the exception: Kokobrain resolves them by note
+name across the whole vault, and a linked card previews that note. Every
+card link here points to a note in `notes/` with a `kanban-example-` name
+(`[[kanban-example-okrs|OKRs]]`), so a card never previews one of your own
+notes called "OKRs" or "Weekly Review". Keep `notes/` next to the boards
+when you copy them; without it the links show as unresolved.
+
 ## Feature coverage cheat sheet
 
 | Feature | Where to see it |
@@ -31,7 +41,7 @@ button group on the top-left switches Board → List → Table.
 | Date metadata (`{YYYY-MM-DD}`) | All three files |
 | Card color (`{color:NAME}`) | `release-checklist.kanban`, `personal-week.kanban` |
 | Inline tag (`#tag`) | All three files |
-| Wikilink (`[[Note]]`) | `release-checklist.kanban`, `personal-week.kanban` |
+| Wikilink (`[[note\|Display]]`) | `release-checklist.kanban`, `personal-week.kanban` (targets in `notes/`) |
 | Settings block (`%% kanban:settings %%`) | All three files |
 | `laneSettings.<lane>.maxItems` | `release-checklist.kanban` |
 | `laneSettings.<lane>.autoComplete` | `release-checklist.kanban` |
@@ -59,23 +69,111 @@ Copy any of these into your vault as starting points — the file extension
 
 ---
 
+## `notes/kanban-example-atomic-habits.md`
+
+```markdown
+# Atomic Habits
+
+Linked from a card in `personal-week.kanban`. The card shows this note below its text.
+
+- Chapter 4: the man who did not look right.
+- Make habits obvious with implementation intentions.
+
+```
+
+---
+
+## `notes/kanban-example-new-office-plan.md`
+
+```markdown
+# New Office Plan
+
+Linked from a card in `personal-week.kanban`. The card shows this note below its text.
+
+- Waiting on Alex for the floor plan.
+- Move-in target: end of the quarter.
+
+```
+
+---
+
+## `notes/kanban-example-okrs.md`
+
+```markdown
+# OKRs
+
+Linked from a card in `personal-week.kanban`. The card shows this note below its text.
+
+- Objective: ship the v2.0 release.
+- KR: zero open P1 bugs at launch.
+- KR: onboarding completion above 60%.
+
+```
+
+---
+
+## `notes/kanban-example-onboarding-tour.md`
+
+```markdown
+# Onboarding Tour
+
+Linked from a card in `release-checklist.kanban`. The card shows this note below its text.
+
+- Welcome screen with a sample vault.
+- Three tooltips: search, quick switcher, kanban.
+- Skip button on every step.
+
+```
+
+---
+
+## `notes/kanban-example-release-plan.md`
+
+```markdown
+# Release Plan
+
+Linked from a card in `release-checklist.kanban`. The card shows this note below its text.
+
+- Freeze features on 2026-03-10.
+- Ship desktop and mobile builds together.
+- Announce once the smoke tests pass.
+
+```
+
+---
+
+## `notes/kanban-example-weekly-review.md`
+
+```markdown
+# Weekly Review
+
+Linked from a card in `personal-week.kanban`. The card shows this note below its text.
+
+- What went well?
+- What slipped, and why?
+- Top three goals for next week.
+
+```
+
+---
+
 ## `personal-week.kanban`
 
 ```
 ## Plan
 
-- [ ] Review last week's [[Weekly Review]]
+- [ ] Review last week's [[kanban-example-weekly-review|Weekly Review]]
 - [ ] Pick top three goals for this week
 - [ ] Time-block deep-work sessions on the calendar
 
 ## Doing
 
-- [ ] Draft the Q2 [[OKRs]] {2026-03-09} #goals
-- [ ] Read chapter 4 of [[Atomic Habits]] #reading {color:blue}
+- [ ] Draft the Q2 [[kanban-example-okrs|OKRs]] {2026-03-09} #goals
+- [ ] Read chapter 4 of [[kanban-example-atomic-habits|Atomic Habits]] #reading {color:blue}
 
 ## Waiting
 
-- [ ] Reply from Alex on the [[New Office Plan]] {2026-03-11} {color:yellow}
+- [ ] Reply from Alex on the [[kanban-example-new-office-plan|New Office Plan]] {2026-03-11} {color:yellow}
 
 ## Done
 
@@ -111,8 +209,8 @@ Copy any of these into your vault as starting points — the file extension
 ## In Progress
 
 - [ ] Migrate auth middleware to the new token store {2026-03-10} #backend #refactor
-- [ ] Sync mobile build with the [[Release Plan]] {2026-03-12} {color:orange}
-- [ ] QA pass on the [[Onboarding Tour]] #qa
+- [ ] Sync mobile build with the [[kanban-example-release-plan|Release Plan]] {2026-03-12} {color:orange}
+- [ ] QA pass on the [[kanban-example-onboarding-tour|Onboarding Tour]] #qa
 
 ## Blocked
 
