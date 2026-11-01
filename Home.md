@@ -21,7 +21,7 @@ After that, explore any topic that interests you.
 | # | Guide | What you'll learn |
 |---|-------|-------------------|
 | 01 | [Getting Started](Getting-Started) | What a vault is, how to open one, creating your first note |
-| 02 | [File Explorer](File-Explorer) | Browsing files, creating/renaming/moving items, bookmarks, file icons |
+| 02 | [File Explorer](File-Explorer) | Browsing files, creating/renaming/moving items, file icons |
 | 03 | [The Editor](Editor) | Tabs, source mode vs. live preview, pinning, status bar, word count |
 | 04 | [Markdown Guide](Markdown) | All supported Markdown syntax with examples |
 | 05 | [Wikilinks & References](Wikilinks) | Linking notes, block references, embeds |
