@@ -376,7 +376,7 @@ items.push(current.file.link);
 
 // 3. Pages in this note's folder matching a tag, top 5 most recently edited.
 const recentMeetings = kb.pages(`"${current.file.folder}"`)
-	.whereTag('meeting')
+	.whereTag('type/meeting')
 	.sort(p => -kb.number(p.file.mtime))
 	.slice(0, 5);
 for (const p of recentMeetings) items.push(p.file.link);
@@ -419,11 +419,11 @@ await kb.view('__system/queryjs/_shared-open-tasks', {
 // kb.ui.table and the regular kb.table render path.
 
 const projects = kb.pages(`"${kb.current().file.folder}"`)
-	.whereTag('project')
+	.whereTag('type/project')
 	.sort(p => -kb.number(p.progress));
 
 if (projects.length === 0) {
-	kb.paragraph("No notes tagged #project in this folder.");
+	kb.paragraph("No notes tagged #type/project in this folder.");
 } else {
 	kb.ui.table(
 		["Project", "Status", "Progress"],
@@ -454,17 +454,17 @@ if (projects.length === 0) {
 // pulled from tags.
 
 const projects = kb.pages(`"${kb.current().file.folder}"`)
-	.whereTag('project')
+	.whereTag('type/project')
 	.sort(p => p.status || 'zz-unknown');
 
 if (projects.length === 0) {
-	kb.paragraph("No notes tagged #project in this folder yet.");
+	kb.paragraph("No notes tagged #type/project in this folder yet.");
 } else {
 	kb.ui.statusCards(
 		projects.map(p => ({
 			title: p.file.basename,
 			status: p.status ?? 'unknown',
-			subtitle: p.file.tags.filter(t => t !== 'project').join(' · ') || '—',
+			subtitle: p.file.tags.filter(t => t !== 'type/project').join(' · ') || '—',
 		})).array(),
 		{
 			colors: {
@@ -673,8 +673,8 @@ if (items.length === 0) {
 
 const allPages = kb.pages(`"${kb.current().file.folder}"`);
 const totalNotes = allPages.length;
-const projects = allPages.whereTag('project').length;
-const meetings = allPages.whereTag('meeting').length;
+const projects = allPages.whereTag('type/project').length;
+const meetings = allPages.whereTag('type/meeting').length;
 const openTasks = allPages.flatMap(p => p.file.tasks.filter(t => !t.completed)).length;
 const distinctTags = allPages.flatMap(p => p.file.tags).distinct().length;
 
@@ -1475,7 +1475,7 @@ life_track_health_exercices: 4
 
 Dia dos namorados + sabado. Tudo nota maxima, dia perfeito.
 
-## Tasks
+## Tasks #to-list
 - [x] Comprar flores
 - [x] Reservar restaurante
 - [ ] Escrever carta
@@ -1645,6 +1645,41 @@ Referencia: [[daily-2026-02-13]]
 
 ---
 
+## `monthly-2026-02.md`
+
+```markdown
+---
+created: 2026-02-01
+tags:
+  - type/journal/monthly
+satisfaction_health: 4
+satisfaction_finances: 3
+satisfaction_work: 4
+satisfaction_growth: 5
+satisfaction_partner: 5
+satisfaction_social: 3
+satisfaction_fun: 3
+satisfaction_purpose: 4
+practice_exercise: 3
+practice_eating: 3
+practice_sleep: 4
+practice_journaling: 5
+practice_inputs: 4
+practice_focus: 4
+practice_presence: 3
+practice_relationships: 4
+practice_projects: 5
+practice_outdoors: 2
+---
+
+# Fevereiro 2026
+
+Mes do lancamento do QueryJS. Pouco tempo ao ar livre.
+
+```
+
+---
+
 ## `project-garden.md`
 
 ```markdown
@@ -1652,6 +1687,7 @@ Referencia: [[daily-2026-02-13]]
 created: 2026-02-01
 status: planning
 priority: 3
+progress: 10
 tags:
   - type/project
   - area/pessoal
@@ -1667,7 +1703,7 @@ Montar uma horta vertical na varanda.
 - Hortela
 - Pimenta
 
-## Proximos passos
+## Proximos passos #to-list
 - [ ] Pesquisar vasos verticais
 - [ ] Comprar terra e adubo
 - [ ] Plantar sementes de tomate
@@ -1684,6 +1720,7 @@ Montar uma horta vertical na varanda.
 created: 2026-01-15
 status: active
 priority: 1
+progress: 60
 tags:
   - type/project
   - area/dev
@@ -1713,6 +1750,41 @@ Em desenvolvimento ativo. Fase de plugins.
 
 ---
 
+## `quarterly-2026-Q1.md`
+
+```markdown
+---
+created: 2026-01-01
+tags:
+  - type/journal/quarterly
+satisfaction_health: 4
+satisfaction_finances: 3
+satisfaction_work: 4
+satisfaction_growth: 4
+satisfaction_partner: 5
+satisfaction_social: 3
+satisfaction_fun: 3
+satisfaction_purpose: 4
+practice_exercise: 3
+practice_eating: 3
+practice_sleep: 3
+practice_journaling: 4
+practice_inputs: 4
+practice_focus: 4
+practice_presence: 3
+practice_relationships: 4
+practice_projects: 5
+practice_outdoors: 2
+---
+
+# Q1 2026
+
+Trimestre focado no Kokobrain.
+
+```
+
+---
+
 ## `weekly-2026-W07.md`
 
 ```markdown
@@ -1720,6 +1792,24 @@ Em desenvolvimento ativo. Fase de plugins.
 created: 2026-02-09
 tags:
   - type/journal/weekly
+satisfaction_health: 4
+satisfaction_finances: 3
+satisfaction_work: 5
+satisfaction_growth: 4
+satisfaction_partner: 5
+satisfaction_social: 3
+satisfaction_fun: 4
+satisfaction_purpose: 4
+practice_exercise: 3
+practice_eating: 4
+practice_sleep: 3
+practice_journaling: 5
+practice_inputs: 4
+practice_focus: 4
+practice_presence: 2
+practice_relationships: 4
+practice_projects: 5
+practice_outdoors: 2
 ---
 
 # Semana 07 — 09/02 a 15/02
