@@ -140,7 +140,7 @@ if (capped) {
 
 for (const p of pages) {
   kb.paragraph('');
-  kb.span(p.file.link);
+  kb.header(5, p.file.link);
   kb.taskList(p.file.tasks.filter(isInbox).map(t => ({
     text: t.text.replace(/\s*#inbox\b/gi, '').trim(),
     completed: false,
@@ -215,7 +215,7 @@ if (!parent) {
 
 const outs = outcomesOf(parent);
 kb.paragraph(`${parentLabel}: `);
-kb.span(parent.file.link);
+kb.header(5, parent.file.link);
 if (outs.length === 0) {
   kb.paragraph(`*The ${parentLabel.toLowerCase()} has no #outcome yet.*`);
 } else {
