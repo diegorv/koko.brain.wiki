@@ -20,18 +20,18 @@ After that, explore any topic that interests you.
 
 | # | Guide | What you'll learn |
 |---|-------|-------------------|
-| 01 | [Getting Started](Getting-Started) | What a vault is, how to open one, creating your first note |
-| 02 | [File Explorer](File-Explorer) | Browsing files, creating/renaming/moving items, file icons |
+| 01 | [Getting Started](Getting-Started) | What a vault is, how to open one, creating your first note, the app layout and the rail |
+| 02 | [File Explorer](File-Explorer) | The Files navigator: browsing folders, creating/renaming/moving items, file icons |
 | 03 | [The Editor](Editor) | Tabs, source mode vs. live preview, pinning, status bar, word count |
 | 04 | [Markdown Guide](Markdown) | All supported Markdown syntax with examples |
 | 05 | [Wikilinks & References](Wikilinks) | Linking notes, block references, embeds |
 | 06 | [Search & Navigation](Search-And-Navigation) | Quick Switcher, Command Palette, full-text and semantic search |
-| 07 | [Sidebar Panels](Sidebar-Panels) | Backlinks, outgoing links, tags, properties |
+| 07 | [Sidebar Panels](Sidebar-Panels) | The right sidebar (backlinks, outgoing links, properties) and the Tags view |
 | 08 | [Periodic Notes & Calendar](Periodic-Notes-And-Calendar) | Daily/weekly/monthly/quarterly notes, the Calendar navigator |
 | 09 | [Quick Capture & Templates](Quick-Notes-And-Templates) | Instant capture (composer popover + clipboard shortcut + Cmd+N), 1:1 meeting notes, template system |
 | 10 | [Tasks & Todoist](Tasks-And-Todoist) | Aggregated task view, metadata, Todoist sync |
 | 11 | [Canvas](Canvas) | Infinite visual canvas with nodes, edges, and colors |
-| 12 | [Collection](Collection) | Table/database view for querying notes by properties |
+| 12 | [Collection](Collection) | Table and calendar views of notes, the `.collection` / `.view` format, the expression language |
 | 13 | [QueryJS](Queryjs) | JavaScript API for programmatic vault queries |
 | 14 | [Graph View](Graph-View) | Interactive knowledge graph of note connections |
 | 15 | [File History](File-History) | Snapshots, diff viewer, retention policy, restore |
@@ -43,7 +43,7 @@ After that, explore any topic that interests you.
 | 22 | [Auto Move](Auto-Move) | Automatically move notes to folders based on expression rules |
 | 23 | [Deep Links](Deep-Links) | Open notes and trigger actions from outside the app via `kokobrain://` URLs |
 | 24 | [Meta-Bind](Meta-Bind) | Interactive inline inputs and action buttons that read/write frontmatter |
-| 25 | [Types & Relationships](Types-And-Relationships) | Note types, semantic relationships, lifecycle workflow, the Types navigator |
+| 25 | [Types & Relationships](Types-And-Relationships) | Note types, relationships, lifecycle, the Types navigator, `.view` files and pins, the type and view key reference |
 | 26 | [Theming](Theming) | Color themes, region layout, CSS variables, creating custom themes |
 | 27 | [Calendar](Calendar) | Calendar tab: day/week/month views of Event notes, creating and moving events, the event note schema |
 
