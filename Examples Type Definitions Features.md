@@ -86,7 +86,7 @@ these definitions merge with your own types of the same name.
 2. Click **Types** in the rail (the layers icon).
 3. Browse all types: Responsibilities, Projects, Operations, Meetings, Topics, Tasks, Events, Notes, and People. Also check the "Active Projects" and "Recent Meetings" views.
 4. Open `project-kokobrain.md` and check the Backlinks panel for relationship backlinks.
-5. Enable Explicit Organization in Settings > Types to see the Inbox filter.
+5. Click **Inbox** in the rail (always there) to see `project-inbox-example.md`. Enable Explicit Organization in Settings > Types & Lifecycle to have new notes start there too.
 6. Click "Active Projects" in the Types navigator and use the Filter (funnel) and Sort (⇅) icons in the note list header to tweak the query — every edit writes back to `active-projects.view`.
 
 See [Types & Relationships](../../documentation/25-types-and-relationships.md) for the full guide.
@@ -541,8 +541,8 @@ tags:
 
 Frontend engineer on the Platform team. New hire, still in onboarding.
 
-This note is not yet organized (no `_organized` flag), so it appears
-in the Inbox when Explicit Organization is enabled.
+This note has no `_organized` flag, so it counts as organized and is
+not in the Inbox. Add `_organized: false` to send it there.
 
 ```
 
@@ -562,7 +562,7 @@ _organized: false
 
 This note is in the **Inbox** because `_organized: false`.
 
-It will appear in the rail's Inbox item when Explicit Organization mode is enabled in Settings > Types.
+It appears in the rail's Inbox item whether or not Explicit Organization is on: that switch only marks new notes.
 
 Click "Organize" in the Properties panel to move it out of the inbox.
 
