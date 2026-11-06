@@ -31,7 +31,7 @@ After that, explore any topic that interests you.
 | 09 | [Quick Capture & Templates](Quick-Notes-And-Templates) | Instant capture (composer popover + clipboard shortcut + Cmd+N), 1:1 meeting notes, template system |
 | 10 | [Tasks & Todoist](Tasks-And-Todoist) | Aggregated task view, metadata, Todoist sync |
 | 11 | [Canvas](Canvas) | Infinite visual canvas with nodes, edges, and colors |
-| 12 | [Collection](Collection) | Table and calendar views of notes, the `.collection` / `.view` format, the expression language |
+| 12 | [Collection](Collection) | Table and calendar views of notes, the `.view` format, the expression language |
 | 13 | [QueryJS](Queryjs) | JavaScript API for programmatic vault queries |
 | 14 | [Graph View](Graph-View) | Interactive knowledge graph of note connections |
 | 15 | [File History](File-History) | Snapshots, diff viewer, retention policy, restore |

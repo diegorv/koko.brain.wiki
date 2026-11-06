@@ -61,9 +61,11 @@ Usuarios reportando timeout no login apos update do OAuth provider.
 
 ---
 
-## `bug-triage.collection`
+## `bug-triage.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters:
   and:
     - 'file.folder.endsWith("/collection-features")'
@@ -109,9 +111,11 @@ views:
 
 ---
 
-## `calendar-deadlines.collection`
+## `calendar-deadlines.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters:
   and:
     - 'file.folder.endsWith("/collection-features")'
@@ -138,9 +142,11 @@ views:
 
 ---
 
-## `calendar-events.collection`
+## `calendar-events.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters:
   and:
     - 'file.folder.endsWith("/collection-features")'
@@ -163,9 +169,11 @@ views:
 
 ---
 
-## `calendar-recent-edits.collection`
+## `calendar-recent-edits.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters: 'file.folder.endsWith("/collection-features")'
 properties:
   file.name:
@@ -1265,9 +1273,11 @@ Explorar Three.js ou WebGPU para uma visualizacao 3D do graph de notas.
 
 ---
 
-## `linear-calendar-events.collection`
+## `linear-calendar-events.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters:
   and:
     - 'file.folder.endsWith("/collection-features")'
@@ -1327,9 +1337,11 @@ participants:
 
 ---
 
-## `project-tracker.collection`
+## `project-tracker.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters:
   and:
     - 'file.folder.endsWith("/collection-features")'
@@ -1514,9 +1526,11 @@ Resultado: excelente!
 
 ---
 
-## `recent-activity.collection`
+## `recent-activity.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters: 'file.folder.endsWith("/collection-features")'
 formulas:
   lastModified: "file.mtime.format('YYYY-MM-DD')"
@@ -1566,9 +1580,11 @@ views:
 
 ---
 
-## `sprint-board.collection`
+## `sprint-board.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters:
   and:
     - 'file.folder.endsWith("/collection-features")'
@@ -1663,9 +1679,11 @@ Migrar de store monolitico para modular (por feature).
 
 ---
 
-## `team-workload.collection`
+## `team-workload.view`
 
-```yaml
+```
+_visible: false
+_open_in_editor: true
 filters:
   and:
     - 'file.folder.endsWith("/collection-features")'

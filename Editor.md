@@ -96,7 +96,7 @@ Different file types open with different editors:
 |-----------|-------------|-------------|
 | `.md` | Markdown editor | The main editor with source/live preview modes |
 | `.canvas` | Canvas editor | Visual infinite canvas (see [Canvas](Canvas)) |
-| `.collection` | Table/database | Spreadsheet-like view (see [Collection](Collection)) |
+| `.view` | Table/database | Spreadsheet-like view (see [Collection](Collection)) |
 | `.kanban` | Kanban board | Drag-and-drop board (see [Kanban](Kanban)) |
 | Tasks (virtual) | Tasks view | Aggregated tasks from all notes (see [Tasks](Tasks-And-Todoist)) |
 | Graph (virtual) | Graph view | Knowledge graph visualization (see [Graph View](Graph-View)) |
