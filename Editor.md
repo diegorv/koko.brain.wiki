@@ -37,8 +37,8 @@ A bar above every Markdown note (not on canvas, kanban, graph, calendar, tasks o
 
 Next to the file name, two kinds of notes get a button that creates a related note and opens it:
 
-- **New 1:1** on a Person note (`_type: Person`): creates today's [1:1 note](09-quick-notes-and-templates.md#11-notes--meeting-notes-with-people) for that person, with the same folder, file name and template as the `Cmd+Shift+N` picker.
-- **New linked note** on a hub note (its type definition sets `_hub: true`, see [Type Definitions](25-types-and-relationships.md#type-definitions)): creates an `Untitled` note in the hub's folder with `_belongs_to: "[[Hub]]"`.
+- **New 1:1** on a Person note (`_type: Person`): creates today's [1:1 note](Quick-Notes-And-Templates#11-notes--meeting-notes-with-people) for that person, with the same folder, file name and template as the `Cmd+Shift+N` picker.
+- **New linked note** on a hub note (its type definition sets `_hub: true`, see [Type Definitions](Types-And-Relationships#type-definitions)): creates an `Untitled` note in the hub's folder with `_belongs_to: "[[Hub]]"`.
 
 If the note cannot be created, a message says so and no file is written.
 
@@ -49,7 +49,7 @@ On the right:
 | Star | Toggle Favorite (`_favorite`), `Cmd+D`. Filled when on. |
 | Check circle | Toggle Organized (`_organized`), `Cmd+E`. Filled when on. |
 | Code | **Raw**: toggle source mode (see [Editor Modes](#editor-modes)), `Cmd+\`. Highlighted while on. |
-| More (`...`) | **Copy deeplink** (a `kokobrain://open?vault=...&file=...` link that opens this note, see [Deep Links](Deep-Links)), **Archive this note** / **Restore this archived note** (`_archived`; a type's `_archive_to` folder applies, see [Auto Move](22-auto-move.md#type-driven-lifecycle-rules)), and **Delete this note** (moves it to the Trash after a confirmation). |
+| More (`...`) | **Copy deeplink** (a `kokobrain://open?vault=...&file=...` link that opens this note, see [Deep Links](Deep-Links)), **Archive this note** / **Restore this archived note** (`_archived`; a type's `_archive_to` folder applies, see [Auto Move](Auto-Move#type-driven-lifecycle-rules)), and **Delete this note** (moves it to the Trash after a confirmation). |
 
 These actions start in More:
 

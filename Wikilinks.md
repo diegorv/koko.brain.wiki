@@ -143,7 +143,7 @@ Clicking an unresolved link will **create the note** for you automatically. This
 
 ### Views are never link targets
 
-A view (a `.view` file) is not a note, so no wikilink ever points to one, and the `[[` suggestions never offer one. If a view and a note share a name, `[[Projects]]` always links to the note `Projects.md`, and only the note gets the backlinks. If only a view is called `Projects`, the link counts as unresolved, and clicking it creates `Projects.md`. `[[Projects.view]]` works the same way: it opens `Projects.md` when that note exists, and otherwise clicking it creates `Projects.view.md`. To open a view from a note, use a [meta-bind `openView` button](24-meta-bind.md#openview--open-a-view).
+A view (a `.view` file) is not a note, so no wikilink ever points to one, and the `[[` suggestions never offer one. If a view and a note share a name, `[[Projects]]` always links to the note `Projects.md`, and only the note gets the backlinks. If only a view is called `Projects`, the link counts as unresolved, and clicking it creates `Projects.md`. `[[Projects.view]]` works the same way: it opens `Projects.md` when that note exists, and otherwise clicking it creates `Projects.view.md`. To open a view from a note, use a [meta-bind `openView` button](Meta-Bind#openview--open-a-view).
 
 ## Seeing Your Links
 

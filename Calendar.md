@@ -91,7 +91,7 @@ Agenda and notes go in the body as usual.
 | `event_title` | Display title, when it differs from the filename | The filename (without `.md`) is the title |
 | `end_date` | Last day of a multi-day event, as `YYYY-MM-DD` | Single-day event |
 
-`type` is an alias of `_type` (see [Types & Relationships](25-types-and-relationships.md#frontmatter-key-aliases)); the type name matches without regard to case, so `type: event` counts too.
+`type` is an alias of `_type` (see [Types & Relationships](Types-And-Relationships#frontmatter-key-aliases)); the type name matches without regard to case, so `type: event` counts too.
 
 A multi-day event (one with `end_date`) shows on every day from `date` to `end_date`: an all-day one in the all-day row, a timed one from `start` on its first day to `end` on its last day. A timed event whose `end` is before its `start`, such as `start: "23:00"` and `end: "01:00"`, crosses midnight and shows on both days.
 
@@ -144,7 +144,7 @@ The time grid always has 24 rows, also on the days a daylight-saving change make
 
 ## Where New Events Go
 
-The calendar creates a new event exactly like **New Event** in the Types navigator's right-click menu ([Creating Notes from Types](25-types-and-relationships.md#creating-notes-from-types)):
+The calendar creates a new event exactly like **New Event** in the Types navigator's right-click menu ([Creating Notes from Types](Types-And-Relationships#creating-notes-from-types)):
 
 - The folder is the event type's `_folder` (under the typed notes folder). **Settings > Calendar > New events go to** shows the resolved folder, and **Open Event type** opens the type definition to change it.
 - The note starts from the event type's `_template`, if it has one. Template expressions such as `<% tp.date.now() %>` render the event's date, not today's.
@@ -155,7 +155,7 @@ The calendar creates a new event exactly like **New Event** in the Types navigat
 
 Every calendar change (create, move, resize, edit) rewrites the note's frontmatter. The body is left alone.
 
-- **Canonical YAML**: the first calendar edit reformats the frontmatter to Kokobrain's canonical YAML form ([ADR-0029](../../docs/adr/0029-frontmatter-yaml-canonical-form.md)), the same form the Properties panel writes. Quoting and list style may change; the values stay the same.
+- **Canonical YAML**: the first calendar edit reformats the frontmatter to Kokobrain's canonical YAML form ([ADR-0029](https://github.com/diegorv/koko.brain/blob/main/docs/adr/0029-frontmatter-yaml-canonical-form.md)), the same form the Properties panel writes. Quoting and list style may change; the values stay the same.
 - **The usual coercions apply**: an empty value becomes `""`, list items become strings, and alias keys become canonical (`type` becomes `_type`).
 - **Refused writes**: the calendar does not rewrite frontmatter it would damage. The write is refused, with a toast and an **Open note** button, when the frontmatter has:
   - YAML comments,
@@ -226,7 +226,7 @@ The navigator's **Open Calendar tab** button opens the Calendar tab on the picke
 
 ## Settings
 
-**Settings > Calendar** sets the week start, time format, **Day starts at** hour, weekends, dated tasks, default view, default duration and color, and the event type. See [Settings](19-settings.md#calendar).
+**Settings > Calendar** sets the week start, time format, **Day starts at** hour, weekends, dated tasks, default view, default duration and color, and the event type. See [Settings](Settings#calendar).
 
 ---
 
@@ -234,5 +234,5 @@ The navigator's **Open Calendar tab** button opens the Calendar tab on the picke
 
 - [Types & Relationships](Types-And-Relationships): the type system Event notes use
 - [Periodic Notes & Calendar](Periodic-Notes-And-Calendar): the Calendar navigator and periodic notes
-- [Settings](19-settings.md#calendar): the Calendar settings
+- [Settings](Settings#calendar): the Calendar settings
 - [Keyboard Shortcuts](Keyboard-Shortcuts): all shortcuts

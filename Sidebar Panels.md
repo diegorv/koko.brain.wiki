@@ -2,7 +2,7 @@
 
 Learn about the right sidebar panels: Backlinks, Outgoing Links and Properties.
 
-"Sidebar" in Kokobrain always means the right sidebar. The left side of the window is the rail with its navigators and note list, described in [Getting Started > The Rail](01-getting-started.md#the-rail). **Settings > Layout** sets up both.
+"Sidebar" in Kokobrain always means the right sidebar. The left side of the window is the rail with its navigators and note list, described in [Getting Started > The Rail](Getting-Started#the-rail). **Settings > Layout** sets up both.
 
 The right sidebar provides contextual information about the note you are currently editing. Each panel surfaces a different perspective on your content — from metadata and tags to links pointing in and out of the note.
 
@@ -34,7 +34,7 @@ The Properties panel shows the YAML frontmatter of the current note as editable 
 
 ### Lifecycle Actions
 
-Favorite, Organized, Archive / Restore and Delete live in the [note action bar](03-editor.md#note-action-bar) above the note, not in the Properties panel. They toggle the note's `_favorite`, `_organized` and `_archived` frontmatter flags and work with the right sidebar hidden. See [Types & Relationships](Types-And-Relationships) for details.
+Favorite, Organized, Archive / Restore and Delete live in the [note action bar](Editor#note-action-bar) above the note, not in the Properties panel. They toggle the note's `_favorite`, `_organized` and `_archived` frontmatter flags and work with the right sidebar hidden. See [Types & Relationships](Types-And-Relationships) for details.
 
 ### Adding a property
 

@@ -9,11 +9,11 @@ Collection let you view and query your vault notes as rows in a table. Each note
 If you have used Notion databases or Obsidian's Dataview plugin, Collection will feel familiar — but with a visual, spreadsheet-like interface that requires no code to get started.
 
 > [!NOTE]
-> A `.view` with `_visible: false` and `_open_in_editor: true` (what **New table** writes) is a table or calendar you open in the editor. Without those keys it is also an entry in the menu: the **Views** section of the Types navigator lists it, and it can be pinned to the rail or reached with the palette's **Open view** (see [View Files](25-types-and-relationships.md#view-files-view)). An inline ` ```collection ` block embeds the same format in a note.
+> A `.view` with `_visible: false` and `_open_in_editor: true` (what **New table** writes) is a table or calendar you open in the editor. Without those keys it is also an entry in the menu: the **Views** section of the Types navigator lists it, and it can be pinned to the rail or reached with the palette's **Open view** (see [View Files](Types-And-Relationships#view-files-view)). An inline ` ```collection ` block embeds the same format in a note.
 >
 > A `.collection` file, the format's old extension, opens as plain text. To migrate one by hand, rename it to `.view` and add `_visible: false` and `_open_in_editor: true` at the top.
 >
-> Every key of the format, with its value, default and effect, is listed once in [Types & Relationships > View Metadata Fields](25-types-and-relationships.md#view-metadata-fields). The underscore keys there (`_sidebar_label`, `_rail`, ...) are read only in a `.view`.
+> Every key of the format, with its value, default and effect, is listed once in [Types & Relationships > View Metadata Fields](Types-And-Relationships#view-metadata-fields). The underscore keys there (`_sidebar_label`, `_rail`, ...) are read only in a `.view`.
 
 Collection are great for:
 
@@ -27,7 +27,7 @@ Collection are great for:
 
 There are three ways to create a collection:
 
-1. **Right-click a folder in the Files navigator** (or the empty space below the folders, for the vault root) — Choose **New table**. Kokobrain writes `Untitled.view` in that folder (`Untitled 1.view` when the name is taken), with one table view named `All` and no filters, picks the folder and opens the file in the editor. The file carries `_visible: false` and `_open_in_editor: true`, so Views in the Types navigator does not list it and a click on it opens the table; to list it in Views, choose **Show in Views** on its row in the note list (see [View Files](25-types-and-relationships.md#creating-a-view)). To give it a name, rename its row in the note list.
+1. **Right-click a folder in the Files navigator** (or the empty space below the folders, for the vault root) — Choose **New table**. Kokobrain writes `Untitled.view` in that folder (`Untitled 1.view` when the name is taken), with one table view named `All` and no filters, picks the folder and opens the file in the editor. The file carries `_visible: false` and `_open_in_editor: true`, so Views in the Types navigator does not list it and a click on it opens the table; to list it in Views, choose **Show in Views** on its row in the note list (see [View Files](Types-And-Relationships#creating-a-view)). To give it a name, rename its row in the note list.
 2. **Inside a `.md` file** — Use a ` ```collection ` fenced code block to embed a collection inline (see [Inline Collection](#inline-collection-code-blocks)).
 3. **Manually** — Create the file from any file manager or terminal — just make sure the extension is `.view`. Add `_visible: false` and `_open_in_editor: true` at the top to keep it out of Views.
 
@@ -43,7 +43,7 @@ Each view inside a `.view` file needs a `type:` field selecting how the results 
 | `calendar` | Monthly calendar grid. Notes are placed on the day matching their `dateProperty`. Multi-day events span from `dateProperty` to `endDateProperty`. |
 | `linear-calendar` | Horizontal timeline — same data as `calendar` but laid out as a Gantt-like bar chart. |
 
-Calendar-style views read extra view fields: `dateProperty` (the start date, required), `endDateProperty`, `weekStartDay` (read by `calendar` only) and `colorProperty` (read by `linear-calendar` only). The calendar config popover offers each one only on the view type that reads it. Their values and defaults are in the [per-view keys table](25-types-and-relationships.md#view-metadata-fields).
+Calendar-style views read extra view fields: `dateProperty` (the start date, required), `endDateProperty`, `weekStartDay` (read by `calendar` only) and `colorProperty` (read by `linear-calendar` only). The calendar config popover offers each one only on the view type that reads it. Their values and defaults are in the [per-view keys table](Types-And-Relationships#view-metadata-fields).
 
 See `help/examples/collection-features/` for ready-to-run examples of each view type.
 
@@ -70,7 +70,7 @@ Use filters to narrow down which notes appear in the table:
 
 Filters update the table in real time, so you can quickly explore different slices of your vault.
 
-A filter that does not parse (a typo such as `status = 'active'`, an unclosed quote, an unknown function, a malformed `and` / `or` / `not`) does not run at all: instead of the table, a **Filter error** box names the problem, with the toolbar still above it so you can fix the filter. This holds inside a NOT group too. An inline ` ```collection ` block shows the same message, and a `.view` picked in the rail shows it in the note list (see [When a View Cannot Be Shown](25-types-and-relationships.md#when-a-view-cannot-be-shown)).
+A filter that does not parse (a typo such as `status = 'active'`, an unclosed quote, an unknown function, a malformed `and` / `or` / `not`) does not run at all: instead of the table, a **Filter error** box names the problem, with the toolbar still above it so you can fix the filter. This holds inside a NOT group too. An inline ` ```collection ` block shows the same message, and a `.view` picked in the rail shows it in the note list (see [When a View Cannot Be Shown](Types-And-Relationships#when-a-view-cannot-be-shown)).
 
 The date operators **before**, **after**, **on or before** and **on or after** compare by calendar day, in local time, both on `file.ctime` / `file.mtime` and on a frontmatter date written as `YYYY-MM-DD` (`due: 2026-03-15`). **is** on `file.ctime` or `file.mtime` matches the whole day.
 
@@ -154,11 +154,11 @@ When you change a view's type, all calendar-specific keys (`dateProperty`, `endD
 This is useful when you want different perspectives on the same data. For example, you might have one view called "Active Projects" that filters for `status: active`, and another called "Completed Projects" that filters for `status: done` — both defined in the same `.view` file.
 
 > [!NOTE]
-> When a `.view` file is picked in the **Types navigator** (instead of opened in the editor), only one view in the `views:` array is rendered, and the rest are ignored: the first one, or the one whose `name` the top-level `_rail_view` key gives (see [View Metadata Fields](25-types-and-relationships.md#view-metadata-fields)). The collection editor does not read `_rail_view`. The note list cannot draw calendar or linear-calendar layouts. Open the `.view` file in the editor to access the full multi-view experience with the tab strip.
+> When a `.view` file is picked in the **Types navigator** (instead of opened in the editor), only one view in the `views:` array is rendered, and the rest are ignored: the first one, or the one whose `name` the top-level `_rail_view` key gives (see [View Metadata Fields](Types-And-Relationships#view-metadata-fields)). The collection editor does not read `_rail_view`. The note list cannot draw calendar or linear-calendar layouts. Open the `.view` file in the editor to access the full multi-view experience with the tab strip.
 
 ## Result Limit
 
-Each view can set a maximum number of results using a `limit` value. This is useful for dashboards where you only want to display a subset of matching notes, such as "Top 10 by priority" or "5 most recent meetings". The limit is taken after the view's `sort`, so set a `sort` to choose which notes are kept; with no `sort`, the first notes of the vault index are kept, in no meaningful order. In a `.view` the limit is taken last, after the list leaves out archived notes (unless a filter cites `archived` or `_archived`) and orders the rest (see [View Metadata Fields](25-types-and-relationships.md#view-metadata-fields)). In an inline block it is taken after the block leaves out the notes it never lists (see [Inline Collection](#inline-collection-code-blocks)).
+Each view can set a maximum number of results using a `limit` value. This is useful for dashboards where you only want to display a subset of matching notes, such as "Top 10 by priority" or "5 most recent meetings". The limit is taken after the view's `sort`, so set a `sort` to choose which notes are kept; with no `sort`, the first notes of the vault index are kept, in no meaningful order. In a `.view` the limit is taken last, after the list leaves out archived notes (unless a filter cites `archived` or `_archived`) and orders the rest (see [View Metadata Fields](Types-And-Relationships#view-metadata-fields)). In an inline block it is taken after the block leaves out the notes it never lists (see [Inline Collection](#inline-collection-code-blocks)).
 
 ## Inline Collection (Code Blocks)
 
@@ -384,7 +384,7 @@ filters: 'type == "Project"'    # works
 filters: '_type == "Project"'   # also works
 ```
 
-The remaining aliases (`icon`, `color`, `sort`, `template`, etc. -- see the full list in [Types & Relationships > Frontmatter Key Aliases](25-types-and-relationships.md#frontmatter-key-aliases)) are recognised only on the frontmatter side. In filter expressions, use the canonical name (`_icon`, `_color`, ...).
+The remaining aliases (`icon`, `color`, `sort`, `template`, etc. -- see the full list in [Types & Relationships > Frontmatter Key Aliases](Types-And-Relationships#frontmatter-key-aliases)) are recognised only on the frontmatter side. In filter expressions, use the canonical name (`_icon`, `_color`, ...).
 
 #### `archived` and `_archived` are different fields, not aliases
 
@@ -404,7 +404,7 @@ filters: '!_organized'   # matches every note that never wrote the key -- almost
 
 Prefer the flag spelling (`archived`, `organized`, `favorite`) when you mean lifecycle state, and the underscored spelling only when you specifically care whether the note wrote the key.
 
-In a `.view` or an inline block, a filter that cites either spelling of `archived` decides on archived notes itself: the list no longer leaves them out, so `archived == true` lists the archived notes, and in a `.view` the rule line under the list header drops "not archived" (see [Archived Note Filtering](25-types-and-relationships.md#archived-note-filtering)). The name counts wherever it appears in the expression (`!_archived`, `note.archived`, `isEmpty(archived)`, `_archived.isEmpty()`), and so does `file.hasProperty('archived')` or `file.hasProperty('_archived')`. A string is not a citation, so `status == 'archived'` and `file.hasTag('archived')` keep the default, and neither is a formula the filter uses: a formula that reads `archived` does not count, and neither does a formula named `archived` (`formula.archived`).
+In a `.view` or an inline block, a filter that cites either spelling of `archived` decides on archived notes itself: the list no longer leaves them out, so `archived == true` lists the archived notes, and in a `.view` the rule line under the list header drops "not archived" (see [Archived Note Filtering](Types-And-Relationships#archived-note-filtering)). The name counts wherever it appears in the expression (`!_archived`, `note.archived`, `isEmpty(archived)`, `_archived.isEmpty()`), and so does `file.hasProperty('archived')` or `file.hasProperty('_archived')`. A string is not a citation, so `status == 'archived'` and `file.hasTag('archived')` keep the default, and neither is a formula the filter uses: a formula that reads `archived` does not count, and neither does a formula named `archived` (`formula.archived`).
 
 #### `file.inFolder()` takes the absolute folder path
 

@@ -35,7 +35,7 @@ Pick the rail's style, collapse it, hide the buttons you do not use and change t
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| **Rail style** (`layout.railStyle`) | **Labeled** shows titles, sections and counts, and its right edge drags to resize it. **Captioned** is 84 px wide, with a caption under each icon. See [The Rail](01-getting-started.md#the-rail). | Labeled (`labeled`) |
+| **Rail style** (`layout.railStyle`) | **Labeled** shows titles, sections and counts, and its right edge drags to resize it. **Captioned** is 84 px wide, with a caption under each icon. See [The Rail](Getting-Started#the-rail). | Labeled (`labeled`) |
 | **Collapse rail** (`layout.railCollapsed`) | Narrows the rail to 48 px of icons. Your style comes back when you turn it off. The button next to the window controls does the same. `Cmd+Shift+B` is something else: it hides the panels between the rail and the editor. | Disabled (`false`) |
 | **Show** *item* (`layout.railHidden`) | Show or hide that item's rail button. A hidden item also has no "Go to" command in the Command Palette. Search and Today are always shown. | All shown |
 | **Move up / Move down** (`layout.railOrder`) | Move the item one place within its group. Search always stays first. | Rail order |
@@ -174,7 +174,7 @@ The page is titled **Types & Lifecycle**.
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| **Explicit organization** | New notes start unorganized and appear in the Inbox until you organize them. Periodic notes are not marked. See [Explicit Organization Mode](25-types-and-relationships.md#explicit-organization-mode) for the creation paths it covers. | Enabled |
+| **Explicit organization** | New notes start unorganized and appear in the Inbox until you organize them. Periodic notes are not marked. See [Explicit Organization Mode](Types-And-Relationships#explicit-organization-mode) for the creation paths it covers. | Enabled |
 | **Show untyped notes** | Show notes without a type in an "Untyped" row at the bottom of the Types navigator | Disabled |
 | **Typed notes folder** (`typesBaseFolder`) | Vault-relative folder prepended to each type's own `_folder` when creating typed notes. New notes go to `typed notes folder / type folder / note`. Empty = vault root. | Empty (vault root) |
 
@@ -261,11 +261,11 @@ See [Tasks & Todoist](Tasks-And-Todoist) for details on the integration.
 | **Auto-run policy** (`queryjs.autoRunQueries`) | When `` ```queryjs `` blocks run. **First open**: run on the first time the file opens this session, then cache. **Always**: run every block that has no cached result, each time it is drawn; a result stays cached until a note is saved or changes on disk. **Manual**: never auto-execute; use ▶ Run on each block. | `first-open` |
 | **Clear cache** | Clear cached query results for this session. Each block runs again on its next render, following the policy above. | — |
 
-See [QueryJS → Execution policy](13-queryjs.md#execution-policy) for the full behavior matrix and notes on the per-session result cache.
+See [QueryJS → Execution policy](Queryjs#execution-policy) for the full behavior matrix and notes on the per-session result cache.
 
 ## Sentry
 
-Optional error monitoring, off by default. See [PRIVACY.md](../../PRIVACY.md).
+Optional error monitoring, off by default. See [PRIVACY.md](https://github.com/diegorv/koko.brain/blob/main/PRIVACY.md).
 
 | Setting | Description | Default |
 |---------|-------------|---------|
@@ -290,7 +290,7 @@ The per-tag color assignments shown in the Tags tab (and on the tag icon of a `t
 }
 ```
 
-You set colors interactively from the Tags tab by clicking the dot next to a tag (see [Sidebar Panels → Tag colors](07-sidebar-panels.md#tag-colors)). There is no dedicated section in the Settings dialog for these assignments — they live in `settings.json` only.
+You set colors interactively from the Tags tab by clicking the dot next to a tag (see [Sidebar Panels → Tag colors](Sidebar-Panels#tag-colors)). There is no dedicated section in the Settings dialog for these assignments — they live in `settings.json` only.
 
 ## Troubleshooting
 
@@ -313,7 +313,7 @@ You set colors interactively from the Tags tab by clicking the dot next to a tag
 
 **Raw mod messages are sensitive.** They may contain note text, paths, prompts, API responses or secrets. **Save debug log to file** alone does not authorize saving `run.log` text: separately enable **Save mod run messages to file**. Messages are saved as emitted, without automatic redaction. Turning the option off stops future message persistence but does not delete content already saved. Enabling it never copies earlier run-view messages. Existing `ctx.log`, caught-error diagnostics and other app logs are unaffected and may contain sensitive content even with this option off.
 
-Messages use the existing best-effort buffered writer, normally flushing every 250 ms or 50 lines. Persistence is not crash-proof: crashes or file-write failures can lose buffered messages. Closing or replacing a run view does not erase saved messages. See [Mods: saving run messages](28-mods.md#saving-run-messages) for correlation and limits.
+Messages use the existing best-effort buffered writer, normally flushing every 250 ms or 50 lines. Persistence is not crash-proof: crashes or file-write failures can lose buffered messages. Closing or replacing a run view does not erase saved messages. See [Mods: saving run messages](Mods#saving-run-messages) for correlation and limits.
 
 ## Update
 

@@ -7,13 +7,13 @@ Write small JavaScript programs that live in your vault and extend Kokobrain: ad
 
 ## Mod author reference
 
-This page is the overview. The complete reference for writing mods is in [mods/](mods/README.md): start there for what to read per task. Key files:
+This page is the overview. The complete reference for writing mods is in [mods/](Mods-Reference): start there for what to read per task. Key files:
 
-- [Anatomy and loading](mods/01-anatomy-and-loading.md): folder, manifest and `main.js` rules, lifecycle
-- [API reference](mods/13-api-reference.md): every `ctx` and `run` member with its errors
-- [Cookbook](mods/14-cookbook.md): complete recipes
-- [Errors and debugging](mods/15-errors-and-debugging.md): every error message, logs, the debugging workflow
-- [Pitfalls and checklist](mods/16-pitfalls-checklist.md): what to check before handing a mod over
+- [Anatomy and loading](Mods-Anatomy-And-Loading): folder, manifest and `main.js` rules, lifecycle
+- [API reference](Mods-Api-Reference): every `ctx` and `run` member with its errors
+- [Cookbook](Mods-Cookbook): complete recipes
+- [Errors and debugging](Mods-Errors-And-Debugging): every error message, logs, the debugging workflow
+- [Pitfalls and checklist](Mods-Pitfalls-Checklist): what to check before handing a mod over
 
 ## What is a mod?
 
@@ -177,7 +177,7 @@ ctx.onNoteSaved((path) => ctx.log('Saved:', path));
 
 The returned disposer unsubscribes and cancels pending callbacks; unload does the same automatically. A callback that throws or returns a rejected promise goes to the mod's debug log, not Sentry. Already-running asynchronous callbacks are not cancelled: check `ctx.signal.aborted` after awaiting work.
 
-**Avoid save loops.** `ctx.vault.write` has no equality guard, so a save callback that writes the same note can trigger itself indefinitely. Compare the old and new content before writing. `ctx.app.updateNoteFrontmatter` writes nothing only when the rebuilt text equals the file byte for byte (frontmatter already in the app's canonical form); returning the same properties still rewrites other notes (block lists become `[a, b]`, `type:` becomes `_type:`). To skip the write, throw a sentinel from `mutate` and catch it (see [Cookbook](mods/14-cookbook.md#5-set-toggle-and-remove-frontmatter-properties)). Switch off the mod in **Settings → Labs** to stop an asynchronous save loop.
+**Avoid save loops.** `ctx.vault.write` has no equality guard, so a save callback that writes the same note can trigger itself indefinitely. Compare the old and new content before writing. `ctx.app.updateNoteFrontmatter` writes nothing only when the rebuilt text equals the file byte for byte (frontmatter already in the app's canonical form); returning the same properties still rewrites other notes (block lists become `[a, b]`, `type:` becomes `_type:`). To skip the write, throw a sentinel from `mutate` and catch it (see [Cookbook](Mods-Cookbook#5-set-toggle-and-remove-frontmatter-properties)). Switch off the mod in **Settings → Labs** to stop an asynchronous save loop.
 
 ### Actions and rail buttons
 
@@ -585,7 +585,7 @@ ctx.addAction({
 });
 ```
 
-A title with `/`, `#`, `|`, `[` or `]`, or one starting with a dot, makes a note that cannot be linked or cannot be seen: pass it through `safeName` from [Vault files: Note names](mods/04-vault-files.md#note-names-safename). When the type has a template, `_type` comes from the template only; see [createTypedNote](mods/09-raw-app.md#createtypednote).
+A title with `/`, `#`, `|`, `[` or `]`, or one starting with a dot, makes a note that cannot be linked or cannot be seen: pass it through `safeName` from [Vault files: Note names](Mods-Vault-Files#note-names-safename). When the type has a template, `_type` comes from the template only; see [createTypedNote](Mods-Raw-App#createtypednote).
 
 ### Set a frontmatter property on the open note
 
@@ -605,7 +605,7 @@ ctx.addAction({
 });
 ```
 
-On the active note this puts the caret back at its old character offset, so text added above it shifts the caret relative to the user's text; and a note that starts with an empty `---`/`---` block gets a second block. Both, with workarounds, are in [Raw app: Known problems](mods/09-raw-app.md#known-problems-caret-and-empty-block).
+On the active note this puts the caret back at its old character offset, so text added above it shifts the caret relative to the user's text; and a note that starts with an empty `---`/`---` block gets a second block. Both, with workarounds, are in [Raw app: Known problems](Mods-Raw-App#known-problems-caret-and-empty-block).
 
 ### Write a report note
 
@@ -651,7 +651,7 @@ onload(ctx) {
 | `onunload` or a cleanup | A toast naming the mod and the phase |
 | A timer, listener or promise the mod started itself | Not caught by Kokobrain: it appears in the developer console (right-click → **Inspect**, available in development and debug builds; a release build is expected not to have it) |
 
-Every error Kokobrain catches, and everything a mod writes with `ctx.log`, goes to the debug log under `MOD:<id>`. To keep it in a file, turn on **Settings → Troubleshooting → Save debug log to file**; lines look like `[10:42:07.123] [FRONT-END:MOD:daily-log] ...` in `~/Library/Logs/com.diegorv.kokobrain/`. The time is UTC. With neither that switch nor **Debug mode** on, `ctx.log` writes nothing. An `Error` passed to `ctx.log` is written as `{}`: log `err.message` and `err.stack`. See [Errors and debugging](mods/15-errors-and-debugging.md) for every message.
+Every error Kokobrain catches, and everything a mod writes with `ctx.log`, goes to the debug log under `MOD:<id>`. To keep it in a file, turn on **Settings → Troubleshooting → Save debug log to file**; lines look like `[10:42:07.123] [FRONT-END:MOD:daily-log] ...` in `~/Library/Logs/com.diegorv.kokobrain/`. The time is UTC. With neither that switch nor **Debug mode** on, `ctx.log` writes nothing. An `Error` passed to `ctx.log` is written as `{}`: log `err.message` and `err.stack`. See [Errors and debugging](Mods-Errors-And-Debugging) for every message.
 
 Mod errors that the mod host catches (loading, actions, unload, `ctx.loadData`, `ctx.saveData`, `ctx.workspace`, `ctx.ui`, awaited `run.ui` calls, `ctx.theme.onChange`, synchronous `ctx.watch` functions and `ctx.onNoteSaved` callbacks) are never sent to Sentry. The vault adapters also log their rejections under the mod tag. Uncaught errors (the last row above) and failures inside app services can reach Sentry while it is on. That includes `ctx.app` functions and the existing filesystem services called by `ctx.vault.rename`, `move` and `delete`.
 
@@ -718,4 +718,4 @@ This uses the existing local buffered writer, normally flushing every 250 ms or 
 
 - [QueryJS](Queryjs): the full `kb` API that `ctx.kb()` returns
 - [Types & Relationships](Types-And-Relationships): what `createTypedNote` creates
-- [Settings](19-settings.md#labs): the Labs section
+- [Settings](Settings#labs): the Labs section

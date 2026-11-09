@@ -114,7 +114,7 @@ The default is `3000 ms` (3 seconds). The Settings field is entered in seconds a
 
 ## Applying Icons After Move
 
-Each rule can optionally assign an icon to the moved file. This integrates with [File Icons](02-file-explorer.md#custom-file-icons) — you pick an icon pack, icon name, and optional colors. The icon is applied to the file at its new path after the move completes.
+Each rule can optionally assign an icon to the moved file. This integrates with [File Icons](File-Explorer#custom-file-icons) — you pick an icon pack, icon name, and optional colors. The icon is applied to the file at its new path after the move completes.
 
 ## Type-Driven Lifecycle Rules
 
@@ -187,5 +187,5 @@ You can inspect or back up the rules file manually:
 ## Next Steps
 
 - [Collection](Collection) — Learn the expression language used for rule conditions
-- [File Icons](02-file-explorer.md#custom-file-icons) — Assign icons to files and folders
+- [File Icons](File-Explorer#custom-file-icons) — Assign icons to files and folders
 - [File History](File-History) — Recover previous versions if a move goes wrong
