@@ -47,6 +47,7 @@ After that, explore any topic that interests you.
 | 26 | [Theming](Theming) | Color themes, region layout, CSS variables, creating custom themes |
 | 27 | [Calendar](Calendar) | Calendar tab: day/week/month views of Event notes, creating and moving events, the event note schema |
 | 28 | [Vault Mods](Mods) | JavaScript mods in `_system/mods/`: rail buttons, actions, file access, raw app access, reload on save (Labs); the full mod author reference is in [mods/](Mods-Reference) |
+| 29 | [Todoist Sync](Todoist-Sync) | Two-way sync with a Todoist project tree: setup, project notes, the task line and its anchor, completion, moves and sections, detaching, safety limits, the sync log, troubleshooting, privacy |
 
 ## Embedded Local Files (`file://` images)
 
