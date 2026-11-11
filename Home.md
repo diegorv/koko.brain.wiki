@@ -40,7 +40,7 @@ After that, explore any topic that interests you.
 | 19 | [Settings](Settings) | Complete reference for all app settings |
 | 20 | [Keyboard Shortcuts](Keyboard-Shortcuts) | Full shortcut reference card |
 | 21 | [Kanban Board](Kanban) | Drag-and-drop task boards with lanes, cards, dates, colors, and tags |
-| 22 | [Auto Move](Auto-Move) | Automatically move notes to folders based on expression rules |
+| 22 | [Auto Organize](Auto-Organize) | Move notes and set their properties, icons and colors with rules |
 | 23 | [Deep Links](Deep-Links) | Open notes and trigger actions from outside the app via `kokobrain://` URLs |
 | 24 | [Meta-Bind](Meta-Bind) | Interactive inline inputs and action buttons that read/write frontmatter |
 | 25 | [Types & Relationships](Types-And-Relationships) | Note types, relationships, lifecycle, the Types navigator, `.view` files and pins, the type and view key reference |
