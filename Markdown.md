@@ -715,7 +715,7 @@ In addition to syntax-highlighted code, Kokobrain supports special fenced code b
 
 | Language | What it renders | See |
 |----------|----------------|-----|
-| `collection` | Inline database/table view over vault notes | [Collection](Collection) |
+| `collection` | Inline database/table view over vault notes | [Collection](12-collection.md) |
 | `queryjs` | Executable JavaScript with access to vault data | [QueryJS](Queryjs) |
 | `mermaid` | Diagrams (see above) | [Mermaid docs](https://mermaid.js.org) |
 | `meta-bind-button` | Clickable action button | [Meta-Bind](Meta-Bind) |

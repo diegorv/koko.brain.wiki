@@ -214,4 +214,4 @@ actions:
 
 - [Markdown Guide](Markdown) — Markdown syntax reference.
 - [Sidebar Panels — Properties](Sidebar-Panels) — The visual frontmatter editor.
-- [Collection](Collection) — Database-style queries that read the same frontmatter properties.
+- [Collection](12-collection.md) — Database-style queries that read the same frontmatter properties.

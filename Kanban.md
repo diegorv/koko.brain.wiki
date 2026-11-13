@@ -253,4 +253,4 @@ A complete `.kanban` file looks like this:
 ## Next Steps
 
 - [Tasks & Todoist](Tasks-And-Todoist) — Aggregate tasks from all notes into a filtered list
-- [Collection](Collection) — Query and filter notes as a table view
+- [Collection](12-collection.md) — Query and filter notes as a table view

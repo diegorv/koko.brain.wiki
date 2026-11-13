@@ -314,7 +314,7 @@ Archived notes are automatically excluded from:
 - A type's list, a view's list, Inbox and Favorites in the rail
 - A view's count in the Types navigator and its "N results" in the collection editor
 
-A view whose filters (top-level or the view's own, including the Sort and Filter toolbar's) cite `archived` or `_archived` takes control: the list, the count and "N results" keep the archived notes the filters match, and the rule line drops "not archived". So `archived == true` makes a view of archived notes, and `!_archived` lists what it would without the citation. A string such as `status == 'archived'` or `file.hasTag('archived')` is not a citation, and a formula the filter uses is not read. Notes in the system folder, type definitions and `.view` files stay out either way. See [Collection > Filter Gotchas](Collection#archived-and-_archived-are-different-fields-not-aliases) for what counts.
+A view whose filters (top-level or the view's own, including the Sort and Filter toolbar's) cite `archived` or `_archived` takes control: the list, the count and "N results" keep the archived notes the filters match, and the rule line drops "not archived". So `archived == true` makes a view of archived notes, and `!_archived` lists what it would without the citation. A string such as `status == 'archived'` or `file.hasTag('archived')` is not a citation, and a formula the filter uses is not read. Notes in the system folder, type definitions and `.view` files stay out either way. See [Collection > Filter Gotchas](12-collection.md#archived-and-_archived-are-different-fields-not-aliases) for what counts.
 
 Archived notes remain accessible through the rail's **Archive** item. Today (notes dated today), the Calendar's Day list and a folder's list in the Files navigator still show them. They still appear in the Quick Switcher, but are shown dimmed with an archive icon rather than excluded.
 
@@ -345,7 +345,7 @@ Kokobrain recognizes alternative spellings for system metadata keys:
 You can use either form in your frontmatter. The app normalizes them internally. The type-folder field `_folder` and the Auto Organize destination field `_archive_to` have no short alias -- write them with the leading underscore.
 
 > [!IMPORTANT]
-> The `type` alias for the canonical `_type` is recognised both on the frontmatter side AND as an identifier in filter expressions (`.view` files and inline `collection` blocks). The remaining aliases (`icon`, `color`, `sort`, `template`, etc.) are recognised only on the frontmatter side -- in filters, use the canonical name. The three lifecycle flags are a separate case: `organized` / `archived` / `favorite` are always-present normalised booleans in filter expressions, not aliases of `_organized` / `_archived` / `_favorite`, and `organized` defaults to `true`. See [Collection > Filter Gotchas](Collection#archived-and-_archived-are-different-fields-not-aliases). The `type` / `_type` identifier also compares case-insensitively for `==` / `!=`, so `type == "person"` and `type == "Person"` both match a note with `type: person`. The legacy `is_a` / `is a` spellings are no longer recognised. See [Collection > Filter Gotchas](Collection#filter-gotchas) for details.
+> The `type` alias for the canonical `_type` is recognised both on the frontmatter side AND as an identifier in filter expressions (`.view` files and inline `collection` blocks). The remaining aliases (`icon`, `color`, `sort`, `template`, etc.) are recognised only on the frontmatter side -- in filters, use the canonical name. The three lifecycle flags are a separate case: `organized` / `archived` / `favorite` are always-present normalised booleans in filter expressions, not aliases of `_organized` / `_archived` / `_favorite`, and `organized` defaults to `true`. See [Collection > Filter Gotchas](12-collection.md#archived-and-_archived-are-different-fields-not-aliases). The `type` / `_type` identifier also compares case-insensitively for `==` / `!=`, so `type == "person"` and `type == "Person"` both match a note with `type: person`. The legacy `is_a` / `is a` spellings are no longer recognised. See [Collection > Filter Gotchas](12-collection.md#filter-gotchas) for details.
 
 ---
 
@@ -353,7 +353,7 @@ You can use either form in your frontmatter. The app normalizes them internally.
 
 View files are saved collection-style query definitions that appear under **Views** in the Types navigator. They let you create custom filtered lists of notes that live alongside your type sections.
 
-Views lists every `.view` except those with `_visible: false`, and only `.view` files. A `.view` with `_visible: false` and `_open_in_editor: true` is a table you open in the editor (see [Collection](Collection)). A `.collection` file, the format's old extension, opens as plain text and Views never lists it.
+Views lists every `.view` except those with `_visible: false`, and only `.view` files. A `.view` with `_visible: false` and `_open_in_editor: true` is a table you open in the editor (see [Collection](12-collection.md)). A `.collection` file, the format's old extension, opens as plain text and Views never lists it.
 
 ### Creating a View
 
@@ -396,7 +396,7 @@ views:
 filters: 'type == "Project" && status == "active"'
 ```
 
-The `filters` value is a filter expression using the same [Collection expression language](Collection). A `.view` shares the inline ` ```collection ` block format, so any view configuration valid in a block works here too.
+The `filters` value is a filter expression using the same [Collection expression language](12-collection.md). A `.view` shares the inline ` ```collection ` block format, so any view configuration valid in a block works here too.
 
 ### View Metadata Fields
 
@@ -423,7 +423,7 @@ This is the reference for every key a `.view` file reads. The keys sit at the to
 
 | Field | Value | Default | Effect |
 |-------|-------|---------|--------|
-| `filters` | A filter expression, or an `and` / `or` / `not` object of them ([Collection](Collection#filter-expressions)) | none (every note) | Applies to every view of the file, together with each view's own `filters` |
+| `filters` | A filter expression, or an `and` / `or` / `not` object of them ([Collection](12-collection.md#filter-expressions)) | none (every note) | Applies to every view of the file, together with each view's own `filters` |
 | `formulas` | Map of name to expression | none | Computed columns (`formula.<name>`) of the collection editor |
 | `properties` | Map of column to `displayName` | none | Column headers of the collection editor |
 | `views` | List of views (below) | required, at least one | The views of the file: the editor shows one tab per view, the note list runs one |
@@ -437,7 +437,7 @@ This is the reference for every key a `.view` file reads. The keys sit at the to
 | `filters` | Like the top-level `filters` | none | Applies to this view only, together with the top-level `filters` |
 | `order` | List of columns (`file.name`, a property, `formula.<name>`) | the columns the matching notes have | Columns of the editor's table, in order. The note list does not read it |
 | `sort` | List of `column` + `direction` (`ASC` or `DESC`); `property` is accepted for `column` | none | Order of the rows. In a `.view` it wins over `_sort`, and `_order` pins do not apply |
-| `limit` | Positive number | none | Maximum number of rows. In a `.view`, taken last: after archived (unless the filters cite `archived`, see [Archived Note Filtering](#archived-note-filtering)), system-folder, type-definition and `.view` entries are left out and the rows are ordered. In an inline block, taken after the same notes are left out, in the order of `sort` (index order with no `sort`; see [Collection > Inline Collection](Collection#inline-collection-code-blocks)). |
+| `limit` | Positive number | none | Maximum number of rows. In a `.view`, taken last: after archived (unless the filters cite `archived`, see [Archived Note Filtering](#archived-note-filtering)), system-folder, type-definition and `.view` entries are left out and the rows are ordered. In an inline block, taken after the same notes are left out, in the order of `sort` (index order with no `sort`; see [Collection > Inline Collection](12-collection.md#inline-collection-code-blocks)). |
 | `dateProperty` | Property name | none (required by the calendar types) | Start date of each note in `calendar` and `linear-calendar` views |
 | `endDateProperty` | Property name | none | End date of multi-day notes in calendar views |
 | `weekStartDay` | `0` (Sunday) to `6` (Saturday) | `1` (Monday) | First day of the week in `calendar` views |
@@ -465,7 +465,7 @@ When a `.view` is picked, the note list header shows a Sort dropdown and a Filte
 - **Sort**: the dropdown lists the single-column orders from the rail menu. Picking another row, or an arrow on any row, replaces a multi-column sort with that column; clicking the active row changes nothing. **Multiple sort...** in the menu opens the same multi-column sort panel that the Collection toolbar uses. The list follows this sort exactly. It is saved as the `sort:` of the view the list runs (the first view, or the one `_rail_view` names) in the `.view` file and wins over `_sort`, which only orders a view with no sort set. With no sort set, the panel names the sort that orders the list, for example "Sorted by _sort: title", here and in the collection editor's Sort panel for a `.view`.
 - **Filter** (funnel) opens the same filter panel, split into "All views" (the view's global filters) and "This view" (the active view's filters). Each row picks a property, an operator, and a value. Rows can be combined with **AND**, **OR**, or **NOT** at the group level.
 
-Both panels mirror the [Collection toolbar](Collection#toolbar) — the same property dropdown, operator inference, and conjunction rules. The Filter button and the Sort dropdown highlight in the accent color whenever a filter row or a sort is active.
+Both panels mirror the [Collection toolbar](12-collection.md#toolbar) — the same property dropdown, operator inference, and conjunction rules. The Filter button and the Sort dropdown highlight in the accent color whenever a filter row or a sort is active.
 
 Every change is written back into the `.view` file immediately, so edits persist across selections, app restarts, and devices. Editing a `.view` in an editor tab or an external editor while it is picked shows in the list and the panels when the vault index next updates, usually within a few seconds.
 
@@ -484,7 +484,7 @@ views:
     filters: status == 'active'
 ```
 
-The note list, the view's count in the navigator, the Sort and Filter panels and **Edit view** then use `Board`, and the rule line ends with `view "Board"`. When **Edit view** renames that view, it rewrites `_rail_view` to the new name. Only the rail reads `_rail_view`: the collection editor still opens on its own tab, so its "N results" can differ from the navigator count when `_rail_view` names another view, and renaming a view tab in the editor does not update `_rail_view` (the row's mark then reports the stale name). The note list cannot draw calendar or linear-calendar layouts: the view it runs is shown as a list of its notes whatever its `type`, and the other views are not shown there. To browse every view with the proper renderer per type, open the `.view` file from the file explorer — the collection editor exposes a tab strip and switches between table, calendar, and linear-calendar views (see [Collection — Multiple Views](Collection#multiple-views)).
+The note list, the view's count in the navigator, the Sort and Filter panels and **Edit view** then use `Board`, and the rule line ends with `view "Board"`. When **Edit view** renames that view, it rewrites `_rail_view` to the new name. Only the rail reads `_rail_view`: the collection editor still opens on its own tab, so its "N results" can differ from the navigator count when `_rail_view` names another view, and renaming a view tab in the editor does not update `_rail_view` (the row's mark then reports the stale name). The note list cannot draw calendar or linear-calendar layouts: the view it runs is shown as a list of its notes whatever its `type`, and the other views are not shown there. To browse every view with the proper renderer per type, open the `.view` file from the file explorer — the collection editor exposes a tab strip and switches between table, calendar, and linear-calendar views (see [Collection — Multiple Views](12-collection.md#multiple-views)).
 
 ---
 
@@ -496,7 +496,7 @@ The Collection feature supports filtering by Portent fields:
 - Filter by `_belongs_to`, `_related_to`, or `_has_many` relationships
 - Filter by lifecycle state (`organized`, `archived`, `favorite`)
 
-See [Collection](Collection) for details on building filtered views.
+See [Collection](12-collection.md) for details on building filtered views.
 
 ---
 
@@ -689,7 +689,7 @@ views:
 filters: 'type == "Meeting" && file.ctime > today() - duration("7d")'
 ```
 
-Views appear in the Types navigator, above the types. See [Collection](Collection) for the full expression language.
+Views appear in the Types navigator, above the types. See [Collection](12-collection.md) for the full expression language.
 
 ### Reference Material
 
@@ -703,6 +703,6 @@ Views appear in the Types navigator, above the types. See [Collection](Collectio
 ## Next Steps
 
 - [Sidebar Panels](Sidebar-Panels) -- Backlinks panel with relationship context
-- [Collection](Collection) -- Build database views filtered by type and relationships
+- [Collection](12-collection.md) -- Build database views filtered by type and relationships
 - [Calendar](Calendar) -- Event notes with a `date` show on a day, week or month grid
 - [Properties](Sidebar-Panels#properties-frontmatter-editor) -- Edit frontmatter fields visually
