@@ -69,7 +69,7 @@ What this shows:
 - The file name only loses path characters here. A real mod builds names from user text with [`safeName`](Mods-Vault-Files#note-names-safename), which also removes wikilink characters and leading dots.
 - No cleanup code: the host removes actions and rail buttons on unload by itself.
 
-A larger, commented example is [hello](https://github.com/diegorv/koko.brain/blob/main/help/examples/mods/hello/). A standalone type file for editor checking is [kokobrain-mod.d.ts](https://github.com/diegorv/koko.brain/blob/main/help/examples/mods/kokobrain-mod.d.ts) (see [Types, build and test](Mods-Types-Build-And-Test)).
+A larger, commented example is [hello](https://github.com/diegorv/koko.brain/blob/main/help/examples/mods/hello/). A TypeScript project to copy, with a build, a test and `@kokobrain/mod-core`, is [typescript-starter](https://github.com/diegorv/koko.brain/blob/main/help/examples/mods/typescript-starter/). A standalone type file for editor checking is [kokobrain-mod.d.ts](https://github.com/diegorv/koko.brain/blob/main/help/examples/mods/kokobrain-mod.d.ts) (see [Types, build and test](Mods-Types-Build-And-Test)).
 
 ## Golden rules
 

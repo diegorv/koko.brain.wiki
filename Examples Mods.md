@@ -2054,3 +2054,437 @@ export default {
 
 ```
 
+---
+
+## `typescript-starter/.gitignore`
+
+```
+node_modules/
+
+```
+
+---
+
+## `typescript-starter/LICENSE`
+
+```
+BSD Zero Clause License
+
+Copyright (c) 2024-present Diego R.V.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+
+
+```
+
+---
+
+## `typescript-starter/README.md`
+
+```markdown
+# TypeScript mod starter
+
+A mod project to copy: TypeScript sources, [`@kokobrain/mod-core`](https://github.com/diegorv/koko.brain/tree/main/packages/mod-core) for types, helpers and test fakes, an esbuild build that checks each bundle against the loader rules before it installs it, and vitest. [Types, build and test](https://github.com/diegorv/koko.brain/blob/main/help/documentation/mods/12-types-build-and-test.md) explains the build and the guard line by line. The links point to GitHub so they still work in your copy.
+
+## Use it
+
+1. Copy this folder outside your vault, for example to `~/dev/my-mods/`. Inside the vault, `node_modules` would be thousands of files the app indexes.
+2. Optionally move the `@kokobrain/mod-core` pin in `package.json` to the latest commit on `main`: `git ls-remote https://github.com/diegorv/koko.brain refs/heads/main`.
+3. Install with pnpm (npm cannot install a package from a folder of a Git repository):
+
+   ```sh
+   pnpm install
+   pnpm test
+   pnpm typecheck
+   MODS_OUT="$HOME/path/to/vault/_system/mods" pnpm build
+   ```
+
+`pnpm build` writes `main.js` and `manifest.json` into `MODS_OUT/<id>/` for every folder under `mods/`, and the app loads them at once. Point `MODS_OUT` at an empty folder for a dry run. `pnpm watch` rebuilds on save.
+
+## Layout
+
+```
+package.json
+pnpm-workspace.yaml               lets esbuild's install script run
+tsconfig.json                     type checking only; esbuild compiles
+scripts/loader-rules.mjs          the app's loader rules, checked before install
+scripts/check-bundle.mjs          runs those rules on any main.js
+scripts/build.mjs                 bundles, checks and installs each mod
+mods/daily-log/manifest.json
+mods/daily-log/src/index.ts       the mod: one action and a rail button
+mods/daily-log/src/log-to-today.ts
+test/daily-log.test.ts            fakeCtx and fakeRun from @kokobrain/mod-core/testing
+```
+
+A folder under `mods/` is a mod. Its name is the mod id: it must equal the manifest `id`. Add a mod by copying `mods/daily-log/` and renaming it.
+
+## The example mod
+
+`daily-log` adds a "Log to today" action: it asks for a line, opens today's daily note (creating it from the template when missing) and appends `- HH:mm <line>` at the end, through the editor when the note is open there.
+
+It uses `ctx.app.openOrCreateDailyNote` and `ctx.labs.place`, which are outside the stable contract and have no compatibility promise, so it imports `Mod` from `@kokobrain/mod-core/unstable`. A mod that sticks to the contract imports `Mod` from `@kokobrain/mod-core`, and any use of `ctx.app`, `ctx.labs` or `ctx.kb()` becomes a type error.
+
+## License
+
+BSD Zero Clause License, like `@kokobrain/mod-core`: copy it, change it and ship your mods under any license, with or without the notice.
+
+```
+
+---
+
+## `typescript-starter/mods/daily-log/manifest.json`
+
+```
+{
+	"id": "daily-log",
+	"name": "Daily log",
+	"version": "0.1.0",
+	"description": "Appends a timestamped line to today's daily note",
+	"color": {
+		"light": "#2563eb",
+		"dark": "#60a5fa"
+	}
+}
+
+```
+
+---
+
+## `typescript-starter/mods/daily-log/src/index.ts`
+
+```
+// Appends a timestamped line to today's daily note.
+
+import type { Mod } from '@kokobrain/mod-core/unstable';
+
+import { logToToday } from './log-to-today';
+
+export default {
+	onload(ctx) {
+		ctx.addAction({
+			id: 'log',
+			title: 'Log to today',
+			description: 'Appends "- HH:mm text" to today\'s daily note',
+			input: { placeholder: 'What happened?' },
+			run: (input, run) => logToToday(ctx, input, run),
+		});
+		ctx.labs.place('log', { palette: true });
+
+		ctx.addRailButton({ id: 'main', title: 'Daily log', icon: 'lucide:notebook-pen', actions: ['log'] });
+	},
+} satisfies Mod;
+
+```
+
+---
+
+## `typescript-starter/mods/daily-log/src/log-to-today.ts`
+
+```
+import { localTime } from '@kokobrain/mod-core/dates';
+import { appendToDailyNote } from '@kokobrain/mod-core/notes';
+import type { ModCtx } from '@kokobrain/mod-core/unstable';
+import type { ModRunV1 } from '@kokobrain/mod-core/contract';
+
+/** Appends "- HH:mm text" to the end of today's daily note, opening it first and creating it when missing. */
+export async function logToToday(ctx: ModCtx, input: string, run: ModRunV1): Promise<void> {
+	const text = input.trim();
+	if (!text) return;
+	const now = new Date();
+	// Open, through the editor: works even when the tab has unsaved edits,
+	// which ctx.vault.write refuses. Autosave persists it.
+	await ctx.app.openOrCreateDailyNote();
+	if (run.signal.aborted) return;
+	await appendToDailyNote(ctx, `- ${localTime(now)} ${text}`, now);
+	ctx.notify('Logged');
+}
+
+```
+
+---
+
+## `typescript-starter/package.json`
+
+```
+{
+	"name": "my-mods",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "node scripts/build.mjs",
+		"watch": "node scripts/build.mjs --watch",
+		"check-bundle": "node scripts/check-bundle.mjs",
+		"typecheck": "tsc -p tsconfig.json",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@kokobrain/mod-core": "github:diegorv/koko.brain#c992040fcde5cf1693b497429dcb260bc35cc5b5&path:/packages/mod-core",
+		"@types/node": "26.6.6",
+		"esbuild": "0.28.2",
+		"typescript": "7.0.2",
+		"vitest": "5.1.0"
+	}
+}
+
+```
+
+---
+
+## `typescript-starter/pnpm-workspace.yaml`
+
+```
+# esbuild downloads its platform binary in an install script, which pnpm
+# runs only for packages allowed here.
+allowBuilds:
+  esbuild: true
+
+```
+
+---
+
+## `typescript-starter/scripts/build.mjs`
+
+```
+// node scripts/build.mjs [--watch] [id ...]
+// MODS_OUT=<vault>/_system/mods (any empty folder works for a dry run)
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { context } from 'esbuild';
+import { checkBundle, checkManifest } from './loader-rules.mjs';
+
+const OUT = process.env.MODS_OUT?.trim();
+if (!OUT) throw new Error('Set MODS_OUT to <vault>/_system/mods');
+const SRC = fileURLToPath(new URL('../mods/', import.meta.url));
+const args = process.argv.slice(2);
+const watch = args.includes('--watch');
+const named = args.filter((a) => a !== '--watch');
+const ids = named.length ? named : (await readdir(SRC)).filter((id) => existsSync(`${SRC}${id}/manifest.json`));
+
+/** Writes through a temp file and a rename; skips identical bytes, because every write reloads the mod. */
+async function put(file, content) {
+	if (existsSync(file) && (await readFile(file, 'utf8')) === content) return;
+	const temp = `${file}.tmp-${process.pid}-${Date.now()}`;
+	await writeFile(temp, content);
+	await rename(temp, file);
+}
+
+/** Checks the bundle and the manifest, then installs both, main.js last. */
+const install = (id) => ({
+	name: 'install',
+	setup(build) {
+		build.onEnd(async (result) => {
+			if (result.errors.length > 0) return;
+			try {
+				const code = result.outputFiles[0].text;
+				const manifest = await readFile(`${SRC}${id}/manifest.json`, 'utf8');
+				checkBundle(code, `${id}/main.js`);
+				checkManifest(manifest, id);
+				await mkdir(`${OUT}/${id}`, { recursive: true });
+				await put(`${OUT}/${id}/manifest.json`, manifest);
+				// Last, so the app never runs new code with an old manifest.
+				await put(`${OUT}/${id}/main.js`, code);
+				console.log(`built ${id}`);
+			} catch (err) {
+				return { errors: [{ text: err.message }] };
+			}
+		});
+	},
+});
+
+let failed = false;
+for (const id of ids) {
+	const ctx = await context({
+		entryPoints: [`${SRC}${id}/src/index.ts`],
+		bundle: true,
+		format: 'iife',
+		globalName: '__mod',
+		target: 'safari16',
+		keepNames: true,
+		legalComments: 'none',
+		charset: 'utf8',
+		write: false,
+		logLevel: 'warning',
+		// The loader counts lines that start with "export default": the banner must never be one.
+		banner: { js: `// Built from mods/${id}/src. Do not edit: the next build overwrites it.` },
+		footer: { js: 'export default __mod.default;' },
+		plugins: [install(id)],
+	});
+	if (watch) {
+		await ctx.watch();
+		continue;
+	}
+	const result = await ctx.rebuild().catch(() => ({ errors: [1] }));
+	if (result.errors.length > 0) failed = true;
+	await ctx.dispose();
+}
+if (watch) console.log('watching; Ctrl+C stops');
+else if (failed) process.exitCode = 1;
+
+```
+
+---
+
+## `typescript-starter/scripts/check-bundle.mjs`
+
+```
+// node scripts/check-bundle.mjs <main.js> [...]
+// Checks hand-written or built files against the app's loader rules.
+import { readFileSync } from 'node:fs';
+import { checkBundle } from './loader-rules.mjs';
+
+const files = process.argv.slice(2);
+if (files.length === 0) throw new Error('Pass one or more main.js files');
+for (const file of files) checkBundle(readFileSync(file, 'utf8'), file);
+console.log(`${files.length} file(s) follow the loader rules`);
+
+```
+
+---
+
+## `typescript-starter/scripts/loader-rules.mjs`
+
+```
+// The app's loader rules for main.js, copied so a bad bundle fails here and
+// not in the app: exactly one line starting with "export default", and the
+// file must parse as a strict-mode function body. Parse only: nothing runs.
+const EXPORT_DEFAULT = /^export\s+default\s+/m;
+const EXPORT_DEFAULT_ALL = /^export\s+default\s+/gm;
+
+/** Throws when `source` would not load as a mod's main.js. */
+export function checkBundle(source, label) {
+	const count = source.match(EXPORT_DEFAULT_ALL)?.length ?? 0;
+	if (count !== 1) throw new Error(`${label}: the loader needs exactly one "export default" line, found ${count}`);
+	const body = source.replace(EXPORT_DEFAULT, '__kokobrainModExports.default = ');
+	try {
+		new Function('__kokobrainModExports', `"use strict";${body}`);
+	} catch (err) {
+		throw new Error(`${label}: ${err.message}`);
+	}
+}
+
+/** Throws when the manifest would not load (the main rules only). */
+export function checkManifest(text, folder) {
+	const m = JSON.parse(text);
+	if (typeof m.id !== 'string' || m.id.length > 64 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(m.id)) throw new Error(`${folder}: manifest id must be lowercase letters and digits, joined by single hyphens`);
+	if (m.id !== folder) throw new Error(`${folder}: manifest id "${m.id}" does not match the folder name`);
+	if (typeof m.name !== 'string' || m.name === '') throw new Error(`${folder}: manifest name must be a non-empty string`);
+	if (typeof m.version !== 'string' || m.version === '') throw new Error(`${folder}: manifest version must be a non-empty string`);
+}
+
+```
+
+---
+
+## `typescript-starter/test/daily-log.test.ts`
+
+```
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { localDate } from '@kokobrain/mod-core/dates';
+import { fakeCtx, fakeRun } from '@kokobrain/mod-core/testing';
+
+import mod from '../mods/daily-log/src/index';
+import { logToToday } from '../mods/daily-log/src/log-to-today';
+
+const NOW = new Date(2026, 10, 6, 9, 5);
+// fakeCtx keeps daily notes at daily/<YYYY-MM-DD>.md.
+const TODAY = `daily/${localDate(NOW)}.md`;
+const ENTRY = '- 09:05 shipped it\n';
+/** Leaves the editor as it is, so the entry takes the route the test sets up */
+const OPEN_NOTHING = { openOrCreateDailyNote: async () => {} };
+
+beforeEach(() => {
+	vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+});
+afterEach(() => {
+	vi.useRealTimers();
+});
+
+describe('logToToday', () => {
+	it('opens the note and appends through the editor, at the end', async () => {
+		const ctx = fakeCtx({ files: { [TODAY]: '# Today\n' } });
+		await logToToday(ctx, '  shipped it  ', fakeRun());
+		expect(ctx.app.editorStore.activeTab?.content).toBe(`# Today\n${ENTRY}`);
+		expect(ctx.notices).toEqual([{ message: 'Logged', kind: undefined }]);
+	});
+
+	it('creates a missing note from its template', async () => {
+		const ctx = fakeCtx({ dailyTemplate: '# Today\n' });
+		await logToToday(ctx, 'shipped it', fakeRun());
+		expect(ctx.app.editorStore.activeTab?.content).toBe(`# Today\n${ENTRY}`);
+	});
+
+	it('writes to disk when the editor does not show the note', async () => {
+		const ctx = fakeCtx({ files: { [TODAY]: 'text\n' }, app: OPEN_NOTHING });
+		await logToToday(ctx, 'shipped it', fakeRun());
+		expect(ctx.files.get(TODAY)).toBe(`text\n${ENTRY}`);
+	});
+
+	it('does nothing on blank input', async () => {
+		const ctx = fakeCtx({ files: { [TODAY]: 'text\n' } });
+		await logToToday(ctx, '   ', fakeRun());
+		expect(ctx.files.get(TODAY)).toBe('text\n');
+		expect(ctx.notices).toEqual([]);
+	});
+
+	it('rejects, writing nothing, when the note has unsaved edits in a tab the editor does not show', async () => {
+		const ctx = fakeCtx({ files: { [TODAY]: 'text\n', 'other.md': '' }, app: OPEN_NOTHING });
+		ctx.openBackgroundTab(TODAY, { unsaved: 'text\ntyped\n' });
+		ctx.openTab('other.md');
+		await expect(logToToday(ctx, 'shipped it', fakeRun())).rejects.toThrow('unsaved changes');
+		expect(ctx.files.get(TODAY)).toBe('text\n');
+	});
+
+	it('writes nothing when stopped while the note opens', async () => {
+		const run = fakeRun();
+		const ctx = fakeCtx({ files: { [TODAY]: 'text\n' }, app: { openOrCreateDailyNote: async () => run.stop() } });
+		await logToToday(ctx, 'shipped it', run);
+		expect(ctx.files.get(TODAY)).toBe('text\n');
+		expect(ctx.notices).toEqual([]);
+	});
+});
+
+describe('onload', () => {
+	it('registers the action and puts it in the palette', () => {
+		const ctx = fakeCtx();
+		mod.onload(ctx);
+		expect([...ctx.actions.keys()]).toEqual(['log']);
+		expect(ctx.placements).toEqual([{ actionId: 'log', options: { palette: true } }]);
+	});
+});
+
+```
+
+---
+
+## `typescript-starter/tsconfig.json`
+
+```
+{
+	"compilerOptions": {
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"lib": ["ES2022", "DOM"],
+		"types": ["node"],
+		"noEmit": true,
+		"verbatimModuleSyntax": true,
+		"skipLibCheck": true
+	},
+	"include": ["mods/*/src", "test"]
+}
+
+```
+
